@@ -135,7 +135,7 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 
 #pvb{flex:none;margin-left:-6px;display:flex;align-items:center;justify-content:center}@media(max-width:640px){.top{column-gap:10px}#pvb{margin-left:0;padding:0 12px}#login{max-width:6.5em}#login+#pvb:not([hidden]){font-size:14px}}
 .pvbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 22px;border-radius:99px;background:#1f2a24;color:#fff;white-space:nowrap;box-shadow:0 6px 20px #0003}
-.pvbar button{min-height:40px;display:flex;align-items:center;justify-content:center}.pv #toast{bottom:88px}.pv footer{padding-bottom:80px}
+.pvbar button{min-height:40px;display:flex;align-items:center;justify-content:center}.pv #toast{bottom:88px}@media(max-width:900px){.pv footer{padding-bottom:80px}}
 
 .gr{max-width:620px;margin:auto}.gr .bk{margin-bottom:16px}
 .pf{display:flex;align-items:center;gap:16px;margin-bottom:16px}.pf div{min-width:0}.pf strong,.pf small{display:block;overflow-wrap:anywhere}.pf small{margin-top:2px}
@@ -151,6 +151,7 @@ select{appearance:none;font:inherit;color:var(--ink);background:var(--bg) url("d
 .fs{display:grid;gap:14px;margin:0}.fs h2,.lt{margin:0;font-size:22px}.lt{margin-bottom:16px}
 .jo{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);color:var(--dim)}
 .fg{display:flex;align-items:center;justify-content:center;width:max-content;min-height:28px;margin:4px auto 0;padding:0 12px;font-size:13px;font-weight:400;line-height:1;color:var(--dim)}
+body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{flex:1 0 auto;width:100%}footer,header{flex:none}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>RunZip</a>
@@ -186,7 +187,7 @@ const DOW='일월화수목금토';
 
 /* ── 사이트 내용: 글은 여기서 채워요 ── */
 const FREQ=['매일','매주','매달','이벤트'];
-const ADMIN=['hello.runzip@gmail.com','temp132269@gmail.com'],MAIL='Hello.Runzip@gmail.com';
+const ADMIN=['hello.runzip@gmail.com'],MAIL='Hello.Runzip@gmail.com';
 let F=null,ME=null,NEW=null,AD=null,stop=null,timer=0,joining=false;
 const S={cats:[['맵 공략','map','guides'],['지름길','route','guides'],['옷','shirt','guides'],['펫','paw','guides'],['장비','box','guides'],['캐릭터','user','guides'],['이벤트','cal','news'],['스펙왕','crown','quiz'],['계산기','calc','calc'],['초보 가이드','book','guides'],['보상','gift','news'],['업데이트','clock','news']].map(([n,i,t])=>({id:n,n,i,t})),
 guides:[
