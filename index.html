@@ -406,7 +406,7 @@ const boot=async()=>{try{const [a,u,f]=await Promise.all(['app','auth','firestor
 F={...u,...f,auth:u.getAuth(app),db:f.getFirestore(app)};F.auth.languageCode='ko';loadSite();if(!PV)F.onAuthStateChanged(F.auth,onUser)}catch(e){console.warn(e)}};
 const need=()=>{if(PV){toast('미리보기에서는 로그인하거나 가입할 수 없어요');return false}if(F)return true;toast('연결하는 중이에요<br>잠깐 뒤에 다시 눌러요')};
 
-const agree=()=>`<label class="ok all"><input type="checkbox" id="g-all"><span><b>모두 동의해요</b> <span class="dim">(선택 항목 포함)</span></span></label><label class="ok"><input type="checkbox" id="g-a" required><span><b>(필수)</b> 만 14세 이상이고 <a href="#privacy" target="_blank">개인정보 처리방침</a>에 동의해요</span></label><label class="ok"><input type="checkbox" id="g-s"><span><b>(선택)</b> 사이트 통계에 참여할게요<small>방문 화면 · 즐겨찾기 · 루틴 기록 등을 모아 사이트 개선에 활용해요</small></span></label>`;
+const agree=()=>`<label class="ok all"><input type="checkbox" id="g-all"><span><b>모두 동의하기</b></span></label><label class="ok"><input type="checkbox" id="g-a" required><span><b>(필수)</b> 만 14세 이상이고 <a href="#privacy" target="_blank">개인정보 처리방침</a>에 동의해요</span></label><label class="ok"><input type="checkbox" id="g-s"><span><b>(선택)</b> 사이트 통계에 참여할게요<small>방문 화면 · 즐겨찾기 · 루틴 기록 등을 모아 사이트 개선에 활용해요</small></span></label>`;
 const nickIn=v=>`<label>닉네임<input id="a-nick" required maxlength="12" autocomplete="nickname" value="${esc(v)}" placeholder="12자 이내로 작성해요"><span class="st8" id="a-nm" role="status"></span></label>`;
 /* 닉네임 중복 확인: 대소문자와 띄어쓰기만 다른 것도 같은 닉네임으로 봄 */
 const nk=n=>'n_'+n.toLowerCase().replaceAll(' ','');
