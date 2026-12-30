@@ -165,6 +165,8 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{
 .fs label:not(.ok)>:is(input,select){padding-left:14px!important}
 .fs label:not(.ok):before{content:"";position:absolute;left:calc(var(--c) + 12px);top:50%;width:2px;height:18px;margin-top:-9px;border-radius:2px;background:light-dark(#a9b8ac,#5d7364);transition:background .15s;z-index:1;pointer-events:none}
 .fs label:not(.ok):focus-within:before{background:#4b6653}
+.fs label:not(.ok){--c:8em;grid-template-columns:8em minmax(0,1fr) auto!important}
+#a-pm{font-size:14px;font-weight:700;color:light-dark(#4b6653,#9fc0a9)}#a-pm.red{color:light-dark(#e4002b,#ff7a90)}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>RunZip</a>
@@ -265,7 +267,7 @@ const login=()=>ME?none('이미 로그인했어요'):`<div class="auth"><section
 const VIA=['인터넷 검색','친구 · 지인 추천'];
 const viaIn=()=>`<label><span>가입 경로<small class="op">(선택)</small></span><select id="g-via"><option value="" hidden>어디서 보고 왔는지 골라요</option>${VIA.map(v=>`<option>${v}</option>`).join('')}<option value="기타">기타 (직접입력)</option></select></label><label id="g-vl" hidden>직접 입력<input id="g-vt" maxlength="30" autocomplete="off"></label>`;
 const viaOf=()=>{const v=$('#g-via')?.value||'',x=$('#g-vt')?.value.trim();return v==='기타'&&x?'기타: '+x:v};
-const signup=()=>ME?none('이미 로그인했어요'):`<div class="gr"><a class="btn bk" href="#login">${ic('left')}로그인</a>${head('회원가입')}<form class="st" id="af"><div class="card fs"><h2>계정</h2>${emIn(true)}${pwIn(true)}${nickIn('')}</div><div class="card fs"><h2>어떻게 알고 왔어요?</h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><p class="or">또는</p><button data-act="google" style="width:100%">구글로 가입하기</button></div>`;
+const signup=()=>ME?none('이미 로그인했어요'):`<div class="gr"><a class="btn bk" href="#login">${ic('left')}로그인</a>${head('회원가입')}<form class="st" id="af"><div class="card fs"><h2>계정</h2>${emIn(true)}${pwIn(true)}<label>비밀번호 확인<input id="a-p2" type="password" required autocomplete="new-password" placeholder="비밀번호를 한 번 더 적어요"><span id="a-pm" role="status"></span></label>${nickIn('')}</div><div class="card fs"><h2>어떻게 알고 왔어요?</h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><p class="or">또는</p><button data-act="google" style="width:100%">구글로 가입하기</button></div>`;
 
 const V={
 home:()=>`<h1 class="sr" tabindex="-1">RunZip</h1><div class="hero"><div id="car" tabindex="0" aria-label="추천 메뉴">${SL().map(s=>`<a href="${s[0]}">${s[4]}<div><b>${s[1]}</b><h2>${s[2]}</h2><p>${s[3]}</p></div></a>`).join('')}</div><div class="ctl"><button data-act="sl" data-v="-1" aria-label="이전 배너">${ic('left')}</button><span id="cn">1 / 3</span><button data-act="sl" data-v="1" aria-label="다음 배너">${ic('right')}</button></div></div>
@@ -446,6 +448,8 @@ out:async()=>{await flush();await flushV();await F.signOut(F.auth);location.hash
 quit:async(d,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 탈퇴하고 모두 지워져요';return}
 const u=F.auth.currentUser;if(Date.now()-new Date(u.metadata.lastSignInTime)>24e4){await F.signOut(F.auth);location.hash='login';return toast('안전하게 지우려고 확인이 필요해요<br>다시 로그인하고 바로 탈퇴해요')}
 try{clearTimeout(timer);timer=0;VW={};stop?.();stop=null;joining=true;if(D.statId)await F.deleteDoc(ref('stats',D.statId));await F.deleteDoc(ref('data',u.uid));await F.deleteDoc(ref('users',u.uid));await F.deleteUser(u);joining=false;await onUser(null);location.hash='home';toast('탈퇴했어요. 정보를 모두 지웠어요')}catch(e){joining=false;err(e)}}});
+const pwSame=()=>{const a=$('#a-pw').value,c=$('#a-p2').value,m=$('#a-pm'),s=a===c;m.textContent=c?(s?'같아요':'달라요'):'';m.className=s?'':'red'};
+document.addEventListener('input',e=>{if(/^a-p[w2]$/.test(e.target.id)&&$('#a-p2'))pwSame()});
 document.addEventListener('change',e=>{if(e.target.id!=='g-via')return;const on=e.target.value==='기타';$('#g-vl').hidden=!on;if(on)$('#g-vt').focus()});
 document.addEventListener('change',async e=>{if(e.target.id!=='m-s'||!ME)return;const on=e.target.checked;e.target.disabled=true;try{D.consent=on;VW={};await F.setDoc(ref('data',ME.uid),clean(D));if(on)await pushStat();else await F.deleteDoc(ref('stats',D.statId));toast(on?'고마워요. 통계에 참여해요':'통계에서 빠졌어요')}catch(x){D.consent=!on;err(x)}render()});
 document.addEventListener('submit',async e=>{const f=e.target,id=f.id,b=f.querySelector('.go');if(!['af','wel','nf','sp'].includes(id))return;
@@ -453,6 +457,7 @@ if(id==='sp'){if(!ME?.admin)return;const k=f.dataset.k,l=S[k],o={...(l.find(a=>a
 for(const n of ['i','t','cat'])if($('#p-'+n))o[n]=picked(n)||'';if(k==='guides'||k==='news')o.date=o.date||today();
 if(o.end&&!o.start)o.start=o.end;if(o.start&&!o.end)o.end=o.start;if(o.end<o.start)return toast('종료일은 시작일보다 빠를 수 없어요');
 const n=l.findIndex(a=>a.id===o.id);if(n>=0)l[n]=o;else if(k==='cats'||k==='quiz')l.push(o);else l.unshift(o);$('#dlg').close();render();return siteSave(k)}
+if(id==='af'&&$('#a-p2')&&$('#a-p2').value!==$('#a-pw').value){pwSame();$('#a-p2').focus();return toast('비밀번호가 서로 달라요')}
 if(!need())return;b.disabled=true;const nick=$('#a-nick')?.value.trim();
 try{if($('#a-nick')&&!nick){toast('닉네임을 적어요');return}
 if(id==='nf'){if(nick===ME.nick){toast('지금 쓰고 있는 닉네임이에요');return}await F.updateDoc(ref('users',ME.uid),{nick,nickAt:F.serverTimestamp()});ME.nick=nick;ME.nickAt=Date.now();location.hash='me';toast('닉네임을 바꿨어요')}
