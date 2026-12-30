@@ -190,6 +190,11 @@ form.st.fs{gap:0}
 .hi h1{margin:32px 24px 10px;overflow-wrap:anywhere}.hi p{margin:0 24px;line-height:1.8;color:var(--dim)}.hib{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:26px 24px 36px}.hib>*{display:flex;align-items:center;justify-content:center;min-width:190px}
 .lk{display:grid;justify-items:center;gap:6px;text-align:center;padding:26px 12px}.lk>span{display:grid;place-items:center;width:60px;height:60px;border-radius:20px;background:var(--soft);color:var(--green);margin-bottom:8px}.lk strong{font-size:18px}.lk p{margin:0;color:var(--dim)}.lk>div{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:16px}.lk .btn{display:flex;align-items:center;justify-content:center;min-width:120px}
 .lk>span svg{width:32px;height:32px}
+/* 로그인한 회원: 이름 대신 사람 모양 */
+.man{display:block;width:100%;height:100%;fill:#7f9685}
+#login.me{flex:none;width:44px;height:44px;min-height:0;padding:0;border-radius:50%;overflow:hidden;background:var(--soft);border-color:transparent}#login.me:hover{border-color:var(--green)}
+.av{overflow:hidden}
+.ask{text-align:center}.ask h2{margin:0 0 16px}.ask p{margin:0}.ask .ch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px;margin-bottom:10px;overflow-wrap:anywhere}.ask .ch svg{width:18px;height:18px;color:var(--dim)}.ask .acts{margin-top:24px}.ask .acts button{display:flex;align-items:center;justify-content:center}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>런집</a>
@@ -325,7 +330,8 @@ $('#nav').addEventListener('dragstart',e=>{drag=e.target.closest('[data-ctx]');i
 $('#nav').addEventListener('dragover',e=>{if(!drag)return;e.preventDefault();const o=e.target.closest('[data-ctx]');if(!o||o===drag)return;const b=o.getBoundingClientRect();o[e.clientX>b.left+b.width/2?'after':'before'](drag)});
 $('#nav').addEventListener('drop',e=>e.preventDefault());
 $('#nav').addEventListener('dragend',()=>{if(!drag)return;drag.classList.remove('drag');drag=null;D.favs=[...document.querySelectorAll('#nav [data-ctx]')].map(a=>a.dataset.id);save()});
-const render=()=>{for(const k of ['gc','nc'])if(U[k]!=='전체'&&!catOf(U[k]))U[k]='전체';const lb=$('#login');lb.textContent=ME?ME.nick:'로그인';lb.href=ME?'#me':'#login';$('#pvb').hidden=!ME?.admin;
+const MAN='<svg class="man" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="17" r="7.500"/><path d="M6 44c0-10 7-16 16-16s16 6 16 16z"/></svg>';
+const render=()=>{for(const k of ['gc','nc'])if(U[k]!=='전체'&&!catOf(U[k]))U[k]='전체';const lb=$('#login');lb.classList.toggle('me',!!ME);if(ME){lb.innerHTML=MAN;lb.setAttribute('aria-label',ME.nick+' 설정')}else{lb.textContent='로그인';lb.removeAttribute('aria-label')}lb.href=ME?'#me':'#login';$('#pvb').hidden=!ME?.admin;
 const h=location.hash.slice(1)||'home',m=h.match(/^(guide|news)-(\w+)$/),sec=m?(m[1]==='guide'?'guides':'news'):V[h]?h:'home';
 $('#app').innerHTML=m?(m[1]==='guide'?detail('guides',m[2],'guides','공략 목록'):detail('news',m[2],'news','소식 목록')):V[sec]();
 nav(m?'':sec);visit(sec,m);
@@ -422,6 +428,8 @@ const nk=n=>'n_'+n.toLowerCase().replaceAll(' ','');
 const nickBad=n=>[...n.replaceAll(' ','')].length<2?'2자 이상 작성해주세요':n.includes('/')?'/는 사용할 수 없어요':'';
 const nickUsed=async n=>{if(ME&&nk(n)===nk(ME.nick))return false;const s=await F.getDoc(ref('nicks',nk(n)));return s.exists()&&s.data().u!==F.auth.currentUser?.uid};
 const nickOf=()=>$('#a-nick').value.normalize('NFC').trim().replace(/\s+/g,' ');
+/* 닉네임 변경 확인 창 */
+const nickAsk=n=>{$('#dlg').innerHTML=`<div class="ask"><h2 id="dt">닉네임을 변경하시겠어요?</h2><p class="ch"><span>${esc(ME.nick)}</span>${ic('right')}<strong>${esc(n)}</strong></p><p class="dim">변경한 뒤 30일 동안은 다시 변경할 수 없어요</p><div class="acts"><button type="button" data-act="close">취소</button><button type="button" class="go" data-act="nickgo" data-v="${esc(n)}">변경하기</button></div></div>`;$('#dlg').showModal()};
 let nt=0,nq=0;const nickSay=(m,ok)=>{const e=$('#a-nm');if(e){e.textContent=m;e.className='st8'+(ok?'':' red')}};
 const nickLook=()=>{clearTimeout(nt);const q=++nq,n=nickOf();nickSay('',true);if(!n||(ME&&n===ME.nick))return;const b=nickBad(n);if(b)return nickSay(b);if(!F)return;
 nt=setTimeout(async()=>{try{const used=await nickUsed(n);if(q===nq)nickSay(used?'중복된 닉네임이에요':'사용할 수 있어요',!used)}catch(e){}},400)};
@@ -433,12 +441,12 @@ V.welcome=()=>NEW?`<div class="gr">${head('회원가입')}<form class="st" id="w
 const go=(h,n,v='')=>`<a class="ln" href="#${h}"><strong>${n}</strong><span class="v">${v}</span>${ic('right')}</a>`;
 const sett=(n,b,back,bn)=>()=>ME?`<div class="gr">${back?`<a class="btn bk" href="#${back}">${ic('left')}${bn}</a>`:''}${head(n)}${b()}</div>`:none('로그인 후 이용할 수 있어요');
 const hasPw=()=>{const p=F?.auth.currentUser?.providerData;return !p||p.some(x=>x.providerId==='password')};
-V.me=sett('설정',()=>`<div class="card pf"><span class="av">${esc([...ME.nick][0]||'')}</span><div><strong>${esc(ME.nick)}</strong><small>${esc(ME.email)}</small></div></div>
+V.me=sett('설정',()=>`<div class="card pf"><span class="av">${MAN}</span><div><strong>${esc(ME.nick)}</strong><small>${esc(ME.email)}</small></div></div>
 <div class="card ls">${go('me-nick','닉네임',esc(ME.nick))}${go('me-info','개인 및 정보')}${ME.admin?go('admin','관리자 화면'):''}<button class="ln" data-act="out"><strong>로그아웃</strong></button></div>`);
 /* 닉네임은 한 번 바꾸면 30일 뒤에 다시 바꿀 수 있음 (저장소 규칙에서도 막음) */
 const nickNext=()=>ME.nickAt?ME.nickAt+30*864e5:0,nickLock=()=>nickNext()>Date.now();
 const nickDay=()=>{const d=new Date(nickNext()+6e4);return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`};
-V['me-nick']=sett('닉네임',()=>nickLock()?`<div class="card" style="text-align:center;line-height:1.8"><strong style="font-size:20px">${esc(ME.nick)}</strong><p style="margin-top:10px">${nickDay()}부터 다시 변경할 수 있어요</p><p class="dim">닉네임은 변경한 뒤 30일 동안은 다시 변경할 수 없어요</p></div>`:`<div class="card"><form class="st fs sh" id="nf">${nickIn(ME.nick)}<p class="dim" style="text-align:center">변경한 뒤 30일 동안은 다시 변경할 수 없어요</p><button class="go">닉네임 변경하기</button></form></div>`,'me','설정');
+V['me-nick']=sett('닉네임',()=>nickLock()?`<div class="card" style="text-align:center;line-height:1.8"><strong style="font-size:20px">${esc(ME.nick)}</strong><p style="margin-top:10px">${nickDay()}부터 다시 변경할 수 있어요</p><p class="dim">닉네임은 변경한 뒤 30일 동안은 다시 변경할 수 없어요</p></div>`:`<div class="card"><form class="st fs sh" id="nf">${nickIn(ME.nick)}<button class="go">닉네임 변경하기</button></form></div>`,'me','설정');
 V['me-info']=sett('개인 및 정보',()=>`<div class="card ls"><div class="ln"><strong>이메일</strong><span class="v">${esc(ME.email)}</span></div>${hasPw()?go('me-pw','비밀번호 변경'):'<div class="ln"><strong>로그인 방법</strong><span class="v">구글 로그인</span></div>'}${go('me-stats','사이트 통계에 참여하기')}${go('me-privacy','개인정보 처리방침')}</div><a class="qt" href="#me-quit">회원 탈퇴</a>`,'me','설정');
 V['me-pw']=sett('비밀번호 변경',()=>`<div class="card"><p>아래 이메일 주소로 비밀번호 변경 링크를 보내드려요</p><p style="margin:12px 0 22px"><strong>${esc(ME.email)}</strong></p><button class="go" data-act="pwmail" style="width:100%">메일 보내기</button></div>`,'me-info','개인 및 정보');
 V['me-stats']=sett('사이트 통계에 참여하기',()=>`<div class="card"><label class="swl"><strong>사이트 통계에 참여할게요</strong><input type="checkbox" role="switch" id="m-s" ${D.consent?'checked':''}></label><p class="dim" style="margin-top:14px;line-height:1.8">방문 화면 · 즐겨찾기 · 루틴 기록 등을 모아 사이트 개선에 활용해요<br>참여를 중단하면 수집된 통계도 함께 삭제돼요</p></div>`,'me-info','개인 및 정보');
@@ -472,6 +480,7 @@ Object.assign(A,{
 post:d=>openPost(d.k,d.id),
 pick:(d,b)=>{for(const o of b.parentElement.children)o.setAttribute('aria-pressed',o===b)},
 reload:()=>{AD=null;render()},
+nickgo:async(d,b)=>{const nick=d.v;b.disabled=true;try{if(await nickUsed(nick))throw{code:'nick'};const b2=F.writeBatch(F.db),od=ref('nicks',nk(ME.nick)),nd=ref('nicks',nk(nick)),same=nk(nick)===nk(ME.nick),had=(await F.getDoc(od)).data()?.u===ME.uid;b2.update(ref('users',ME.uid),{nick,nickAt:F.serverTimestamp()});if(!same||!had)b2.set(nd,{u:ME.uid});if(!same&&had)b2.delete(od);await b2.commit();ME.nick=nick;ME.nickAt=Date.now();$('#dlg').close();location.hash='me';toast('닉네임이 변경되었어요')}catch(e){$('#dlg').close();if(e?.code==='nick')nickSay('중복된 닉네임이에요');err(e)}finally{b.disabled=false}},
 preview:async()=>{await flush();try{sessionStorage.setItem('preview','1')}catch(e){return toast('이 브라우저에서는 미리보기를 사용할 수 없어요')}if(/^#(admin|me)/.test(location.hash))history.replaceState(null,'','#home');location.reload()},
 unpreview:()=>{sessionStorage.removeItem('preview');if(/^#(login|signup)$/.test(location.hash))history.replaceState(null,'','#home');location.reload()},
 google:async()=>{if(!need())return;try{await F.signInWithPopup(F.auth,new F.GoogleAuthProvider())}catch(e){if(!/popup-closed|cancelled/.test(e.code))err(e)}},
@@ -495,7 +504,7 @@ if(id==='af'&&$('#a-p2')&&$('#a-p2').value!==$('#a-pw').value){pwSame();$('#a-p2
 if(!need())return;b.disabled=true;const nick=$('#a-nick')?nickOf():undefined;
 try{if($('#a-nick')&&!nick){toast('닉네임을 작성해주세요');return}
 if(nick){const bad=nickBad(nick);if(bad){nickSay(bad);$('#a-nick').focus();return toast((bad[0]==='/'?'닉네임에 ':'닉네임을 ')+bad)}}
-if(id==='nf'){if(nick===ME.nick){toast('현재 사용 중인 닉네임이에요');return}if(await nickUsed(nick))throw{code:'nick'};const b2=F.writeBatch(F.db),od=ref('nicks',nk(ME.nick)),nd=ref('nicks',nk(nick)),same=nk(nick)===nk(ME.nick),had=(await F.getDoc(od)).data()?.u===ME.uid;b2.update(ref('users',ME.uid),{nick,nickAt:F.serverTimestamp()});if(!same||!had)b2.set(nd,{u:ME.uid});if(!same&&had)b2.delete(od);await b2.commit();ME.nick=nick;ME.nickAt=Date.now();location.hash='me';toast('닉네임이 변경되었어요')}
+if(id==='nf'){if(nick===ME.nick){toast('현재 사용 중인 닉네임이에요');return}if(await nickUsed(nick))throw{code:'nick'};nickAsk(nick)}
 else if(id==='wel'){const u=NEW;if(await nickUsed(nick))throw{code:'nick'};await join(u,nick,$('#g-s').checked,viaOf());await onUser(u);toast('가입이 완료되었어요')}
 else if($('#a-nick')){const s=$('#g-s').checked,w=viaOf();if(await nickUsed(nick))throw{code:'nick'};joining=true;let nu=null;try{const c=await F.createUserWithEmailAndPassword(F.auth,$('#a-em').value.trim(),$('#a-pw').value);nu=c.user;await join(c.user,nick,s,w);joining=false;await onUser(c.user);toast('가입이 완료되었어요')}catch(e){joining=false;if(nu)await onUser(nu);throw e}}
 else await F.signInWithEmailAndPassword(F.auth,$('#a-em').value.trim(),$('#a-pw').value)}catch(x){if(x?.code==='nick'){nickSay('중복된 닉네임이에요');$('#a-nick')?.focus()}err(x)}finally{b.disabled=false}});
