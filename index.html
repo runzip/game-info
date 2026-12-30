@@ -239,7 +239,7 @@ const catOf=id=>S.cats.find(c=>c.id===id),cn=id=>catOf(id)?.n||'기타',catsOf=t
 const KEY='game-info-v1';
 /* 관리자가 비로그인 화면을 미리 보는 중인지 (이 탭에서만) */
 let PV=false;try{PV=sessionStorage.getItem('preview')==='1'}catch(e){}
-const norm=x=>({...x,routines:Array.isArray(x.routines)?x.routines:[],plans:Array.isArray(x.plans)?x.plans:[],favs:Array.isArray(x.favs)?x.favs:['내 루틴','스펙왕'],places:Array.isArray(x.places)?x.places:['대기실','공원','팜','테일즈북']});
+const norm=x=>({...x,routines:Array.isArray(x.routines)?x.routines:[],plans:Array.isArray(x.plans)?x.plans:[],favs:Array.isArray(x.favs)?x.favs:['내 루틴'],places:Array.isArray(x.places)?x.places:['대기실','공원','팜','테일즈북']});
 const local=()=>{if(!PV)try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.routines))return norm(s)}catch(e){}
 return norm({routines:[{id:'r1',name:'출석 체크하기',freq:'매일',place:'대기실'},{id:'r2',name:'공원 한 바퀴 돌기',freq:'매일',place:'공원'},{id:'r3',name:'팜 작물 거두기',freq:'매일',place:'팜'},{id:'r4',name:'주간 미션 끝내기',freq:'매주',place:'대기실'}]})};
 let D=local();
