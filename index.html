@@ -161,7 +161,6 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{
 .fs input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px var(--card) inset!important;-webkit-text-fill-color:var(--ink)}
 .op{font-weight:400;font-size:13px;color:var(--dim);margin-left:4px;white-space:nowrap}.fs:has(.op) label:not(.ok){grid-template-columns:8em minmax(0,1fr)!important}
 /* 회원가입 입력란: 안내 문구 대신 시작 위치에 짧은 세로선 */
-.fs input::placeholder{color:transparent!important}
 .fs label:not(.ok){--c:5.6em;position:relative}.fs:has(.op) label:not(.ok){--c:8em}
 .fs label:not(.ok)>:is(input,select){padding-left:14px!important}
 .fs label:not(.ok):before{content:"";position:absolute;left:calc(var(--c) + 12px);top:50%;width:2px;height:18px;margin-top:-9px;border-radius:2px;background:light-dark(#a9b8ac,#5d7364);transition:background .15s;z-index:1;pointer-events:none}
@@ -258,15 +257,15 @@ const qrow=x=>`<div class="row"${adm('quiz',x)}><span class="tag">${esc(x.s)}</s
 const calc=()=>{const {goal,have,day}=U.calc,l=Math.max(0,goal-have);if(!l)return ['목표 달성','이미 목표만큼 모았어요'];if(!(day>0))return ['하루 개수를 적어요','0보다 큰 숫자가 필요해요'];const n=Math.ceil(l/day),d=new Date();d.setDate(d.getDate()+n);return [`${n.toLocaleString()}일 남았어요`,`${l.toLocaleString()}개를 더 모으면 돼요<br>${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일쯤이에요`]};
 const calcOut=()=>{const c=calc();return `<div class="big">${c[0]}</div><p>${c[1]}</p>`};
 
-const emIn=()=>`<label>이메일<input id="a-em" type="email" required autocomplete="email" placeholder="이메일 주소를 적어요"></label>`;
-const pwIn=up=>`<label>비밀번호<input id="a-pw" type="password" required minlength="6" autocomplete="${up?'new':'current'}-password" placeholder="${up?'여섯 글자 이상으로 적어요':'비밀번호를 적어요'}"></label>`;
-const login=()=>ME?none('이미 로그인했어요'):`<div class="auth"><section class="side"><h1 tabindex="-1">내 루틴이랑 일정을<br>어디서든 똑같이</h1><p>로그인하면 PC랑 휴대폰에서 이어서 체크해요<br>공략이랑 정답은 로그인 없이도 볼 수 있어요</p></section>
+const emIn=up=>`<label>이메일<input id="a-em" type="email" required autocomplete="email" placeholder="${up?'아이디로 사용될 이메일 주소를 작성해요':'이메일 주소를 적어요'}"></label>`;
+const pwIn=up=>`<label>비밀번호<input id="a-pw" type="password" required minlength="6" autocomplete="${up?'new':'current'}-password" placeholder="${up?'6자 이상':'비밀번호를 적어요'}"></label>`;
+const login=()=>ME?none('이미 로그인했어요'):`<div class="auth"><section class="side"><h1 tabindex="-1">내 루틴이랑 일정을<br>어디서든 똑같이</h1><p>로그인하면 어느 PC에서든 이어서 체크해요<br>공략이랑 정답은 로그인 없이도 볼 수 있어요</p></section>
 <section class="card"><h2 class="lt">로그인</h2><form class="st" id="af">${emIn()}${pwIn(false)}<button class="go">로그인</button></form><button class="txt fg" data-act="forgot">비밀번호를 잊어버렸어요</button><p class="or">또는</p><button data-act="google" style="width:100%">구글로 로그인</button><p class="jo">아직 회원이 아니에요?<a class="btn" href="#signup">회원가입</a></p></section></div>`;
 /* 회원가입은 따로 한 화면으로 */
 const VIA=['인터넷 검색','친구 · 지인 추천'];
-const viaIn=()=>`<label><span>가입 경로<small class="op">(선택)</small></span><select id="g-via"><option value="" hidden>어디서 보고 왔는지 골라요</option>${VIA.map(v=>`<option>${v}</option>`).join('')}<option value="기타">기타 (직접입력)</option></select></label><label id="g-vl" hidden>직접 입력<input id="g-vt" maxlength="30" autocomplete="off" placeholder="어디서 보고 왔는지 적어요"></label>`;
+const viaIn=()=>`<label><span>가입 경로<small class="op">(선택)</small></span><select id="g-via"><option value="" hidden>어디서 보고 왔는지 골라요</option>${VIA.map(v=>`<option>${v}</option>`).join('')}<option value="기타">기타 (직접입력)</option></select></label><label id="g-vl" hidden>직접 입력<input id="g-vt" maxlength="30" autocomplete="off"></label>`;
 const viaOf=()=>{const v=$('#g-via')?.value||'',x=$('#g-vt')?.value.trim();return v==='기타'&&x?'기타: '+x:v};
-const signup=()=>ME?none('이미 로그인했어요'):`<div class="gr"><a class="btn bk" href="#login">${ic('left')}로그인</a>${head('회원가입')}<form class="st" id="af"><div class="card fs"><h2>계정</h2>${emIn()}${pwIn(true)}${nickIn('')}</div><div class="card fs"><h2>어떻게 알고 왔어요?</h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><p class="or">또는</p><button data-act="google" style="width:100%">구글로 가입하기</button></div>`;
+const signup=()=>ME?none('이미 로그인했어요'):`<div class="gr"><a class="btn bk" href="#login">${ic('left')}로그인</a>${head('회원가입')}<form class="st" id="af"><div class="card fs"><h2>계정</h2>${emIn(true)}${pwIn(true)}${nickIn('')}</div><div class="card fs"><h2>어떻게 알고 왔어요?</h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><p class="or">또는</p><button data-act="google" style="width:100%">구글로 가입하기</button></div>`;
 
 const V={
 home:()=>`<h1 class="sr" tabindex="-1">RunZip</h1><div class="hero"><div id="car" tabindex="0" aria-label="추천 메뉴">${SL().map(s=>`<a href="${s[0]}">${s[4]}<div><b>${s[1]}</b><h2>${s[2]}</h2><p>${s[3]}</p></div></a>`).join('')}</div><div class="ctl"><button data-act="sl" data-v="-1" aria-label="이전 배너">${ic('left')}</button><span id="cn">1 / 3</span><button data-act="sl" data-v="1" aria-label="다음 배너">${ic('right')}</button></div></div>
@@ -385,7 +384,7 @@ F={...u,...f,auth:u.getAuth(app),db:f.getFirestore(app)};F.auth.languageCode='ko
 const need=()=>{if(PV){toast('미리보기에서는 로그인하거나 가입할 수 없어요');return false}if(F)return true;toast('연결하는 중이에요<br>잠깐 뒤에 다시 눌러요')};
 
 const agree=()=>`<label class="ok"><input type="checkbox" id="g-a" required><span><b>(필수)</b> 만 14세 이상이고 <a href="#privacy" target="_blank">개인정보 처리방침</a>에 동의해요</span></label><label class="ok"><input type="checkbox" id="g-s"><span><b>(선택)</b> 사이트 통계에 참여할게요<small>자주 보는 화면, 즐겨찾기, 루틴과 체크 수를 모아서 사이트를 더 좋게 만드는 데 써요<br>닉네임이나 이메일은 함께 모으지 않고, 일정은 포함하지 않아요<br>체크하지 않으면 통계에 들어가지 않고 운영자 화면에도 나오지 않아요</small></span></label>`;
-const nickIn=v=>`<label>닉네임<input id="a-nick" required maxlength="12" autocomplete="nickname" value="${esc(v)}" placeholder="닉네임을 적어요"></label>`;
+const nickIn=v=>`<label>닉네임<input id="a-nick" required maxlength="12" autocomplete="nickname" value="${esc(v)}"></label>`;
 V.login=login;V.signup=signup;
 V.welcome=()=>NEW?`<div class="gr">${head('회원가입')}<form class="st" id="wel"><div class="card fs"><h2>계정</h2><p class="dim">${esc(NEW.email)}</p>${nickIn((NEW.displayName||'').slice(0,12))}</div><div class="card fs"><h2>어떻게 알고 왔어요?</h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><button data-act="out" style="width:100%;margin-top:10px">취소</button></div>`:none('로그인하면 볼 수 있어요');
 /* 설정: 눌러서 한 단계씩 들어가는 화면 */
