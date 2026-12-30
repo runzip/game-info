@@ -224,7 +224,8 @@ div.rt{gap:14px}.rn .nn{gap:0}.rn .ni:focus{outline:2px solid var(--green);outli
 @media(max-width:900px){.rcs,.r2{grid-template-columns:minmax(0,1fr)}}
 .rc .rt:first-child{border-top:0}
 @media(max-width:900px){.hb,.evs .rt{flex-wrap:wrap}.evs{display:block}}
-.rc .bar u{background:#6b826e}
+.bar u{background:#6b826e}
+.rcs{align-items:stretch}.rc{display:flex;flex-direction:column}.rc .rno{margin:auto;padding:26px 0}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>런집</a>
@@ -327,7 +328,7 @@ return `<div class="rt${on?' on':''}${c?' ct':''}" data-ctx="routines" ${id} ${o
 const rcol=(f,note,w)=>{const l=D.routines.filter(r=>r.freq===f),p=l.length?Math.floor(l.filter(done).length/l.length*100):0,ps=[...D.places,...(l.some(r=>!D.places.includes(r.place))?['기타']:[])];
 const s=ps.map(p=>{const own=D.places.includes(p),g=l.filter(r=>own?r.place===p:!D.places.includes(r.place));if(!g.length&&!(f==='매일'&&U.np===p))return '';return `<div class="sg" data-p="${esc(p)}"><div class="sub" ${own?`data-ctx="places" data-id="${esc(p)}" draggable="true"`:''}><h3>${esc(p)}</h3>${own?`<button data-act="add" data-k="routines" data-f="${f}" data-p="${esc(p)}" aria-label="${f} ${esc(p)} 루틴 추가">${ic('plus')}</button>`:''}</div><div class="rl">${sink(g).map(r=>rrow(r,false)).join('')}</div></div>`}).join('');
 return `<div class="card rc"><div class="bar"><div><h2>${f}</h2><b>${p}%</b></div><i><u style="width:${p}%;opacity:${(.3+p*.007).toFixed(2)}"></u></i></div><p class="dim">${note}</p>${s||`<p class="rno">${w} 할 루틴이 없어요</p>`}</div>`};
-const bar=(l,w='오늘')=>{const a=l.filter(active),n=a.filter(done).length;return `<div class="bar"><div><b>${!a.length?`${w} 할 루틴이 없어요`:`${Math.floor(n/a.length*100)}%`}</b><b>${n} / ${a.length}</b></div><i><u style="width:${a.length?n/a.length*100:0}%"></u></i></div>`};
+const bar=(l,w='오늘')=>{const a=l.filter(active),n=a.filter(done).length;return `<div class="bar"><div><b>${!a.length?`${w} 할 루틴이 없어요`:`${Math.floor(n/a.length*100)}%`}</b><b>${n} / ${a.length}</b></div><i><u style="width:${a.length?n/a.length*100:0}%;opacity:${(.3+(a.length?n/a.length:0)*.7).toFixed(2)}"></u></i></div>`};
 
 const month=()=>{const [y,m]=U.ym.split('-').map(Number),f=new Date(y,m-1,1).getDay(),n=new Date(y,m,0).getDate(),es=all();
 let h=[...DOW].map(d=>`<b>${d}</b>`).join('')+'<span></span>'.repeat(f);
