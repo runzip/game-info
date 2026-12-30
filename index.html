@@ -276,6 +276,17 @@ main .lgn form>.go{margin-top:8px;background:#6b826e;color:#fff}.lgn .gg{margin-
 .fs label:not(.ok)>.st8{position:absolute;right:16px;top:50%;transform:translateY(-50%);pointer-events:none}.fs label:has(.st8:not(:empty))>input{padding-right:160px!important}
 .lgn input{display:block}.fs label:not(.ok){grid-template-columns:var(--c) minmax(0,1fr)!important}.fs label:not(.ok)>.st8{right:16px;margin:0;padding:0}
 .lgn .st label>input{margin:0!important}
+/* 추가 · 수정 창: 한 칸 정리형 */
+dialog:has(#wf){width:min(520px,calc(100vw - 24px));padding:28px 30px}#wf h2{margin:0 0 16px}
+#f-name{width:100%;height:50px;min-height:0;margin:0 0 6px;padding:0 16px;border:0;border-radius:12px;background:var(--bg);font-size:15px;font-weight:400}#f-name:focus,.rsr>input:focus{outline:2px solid #6b826e;outline-offset:0}
+.rsr>input:not([type=checkbox]){height:38px;min-height:0;margin:0;padding:0 12px;border:0;border-radius:10px;background:var(--bg);font-size:15px;font-weight:500;width:auto}.rsr>input[type=number]{width:92px;padding:0;text-align:center;font-weight:700;appearance:textfield}.rsr>input[type=number]::-webkit-inner-spin-button{appearance:none}
+#wf .rsr{min-height:58px}.wds button{width:36px;padding:0}.fpl{padding-top:16px;border-top:1px solid var(--line);font-size:15px}
+.chp,dialog .opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;max-height:180px;overflow:auto}.chp button,dialog .opts button{flex:none;display:flex;align-items:center;justify-content:center;height:36px;min-height:0;padding:0 15px;border:0;border-radius:11px;background:var(--bg);color:var(--dim);font-size:14px;font-weight:500}.chp [aria-pressed=true],dialog .opts [aria-pressed=true]{background:#6b826e;color:#fff;font-weight:700}
+dialog .icp .opts{display:grid;max-height:200px}dialog .icp .opts button{padding:0;height:44px}
+/* 관리자 글쓰기 창과 확인 창도 같은 버튼 */
+dialog .acts{justify-content:flex-end}dialog .ask .acts{justify-content:center}dialog .acts button{flex:none;height:42px;min-height:0;padding:0 24px;border:0;border-radius:12px;background:none;color:var(--dim)}dialog .acts .go{background:#6b826e;color:#fff}
+dialog #sp :is(input,textarea){border:0;border-radius:12px;background:var(--bg);font-weight:400;font-size:15px}dialog #sp :is(input,textarea):focus{outline:2px solid #6b826e;outline-offset:0}
+@media(max-width:640px){#wf .seg button{padding:0 10px}#wf .wds button{width:32px;padding:0}}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>런집</a>
@@ -442,9 +453,9 @@ let tt;const toast=t=>{const e=$('#toast');e.innerHTML=t;e.classList.remove('bye
 const slide=v=>{const c=$('#car'),i=Math.round(c.scrollLeft/c.clientWidth);c.scrollTo({left:(i+v+3)%3*c.clientWidth})};
 
 /* 추가 · 수정 창 */
-const opt=(id,a,v)=>`<div class="opts" role="group">${a.map(o=>`<button type="button" data-act="opt" data-k="${id}" data-v="${esc(o)}" aria-pressed="${o===v}">${esc(o)}</button>`).join('')}</div>`;
-const openForm=()=>{const f=U.form,r=f.k==='routines',pl=f.k==='places',nm=r?'루틴':pl?'카테고리':'일정';
-$('#dlg').innerHTML=`<form class="st" id="wf"><h2 id="dt">${nm} ${f.id?'수정':'추가'}</h2><label>이름<input id="f-name" required maxlength="${pl?12:40}" autocomplete="off" value="${esc(f.name)}" placeholder="${nm} 이름을 작성해요"></label>${r?`<div><b>반복</b>${opt('freq',FREQ,f.freq)}</div>${f.freq==='매주'||(f.freq==='이벤트'&&f.mode==='주 1회')?`<div><b>초기화 요일</b>${opt('wd',[...WD],f.wd)}<p class="dim fm">매주 ${f.wd}요일 ${pad(HR())}:00에 초기화돼요</p></div>`:''}<div><b>체크 방식</b>${opt('kind',['체크','횟수'],f.kind)}</div>${f.kind==='횟수'?`<div class="pair"><label>목표 횟수<input id="f-target" type="number" inputmode="numeric" min="1" max="9999" required value="${esc(f.target)}"></label><label>한 번에 늘어나는 횟수<input id="f-step" type="number" inputmode="numeric" min="1" max="9999" required value="${esc(f.step)}"></label></div>`:''}<div><b>카테고리</b>${opt('place',D.places,f.place)}</div>`:''}${(!r&&!pl)||(r&&f.freq==='이벤트')?`<div class="pair"><label>시작일<input id="f-start" type="date" required value="${esc(f.start)}"></label><label>종료일<input id="f-end" type="date" required value="${esc(f.end)}"></label></div>`:''}${r&&f.freq==='이벤트'?`<div><b>이벤트 미션</b>${opt('mode',['매일','주 1회','기간 중 1회'],f.mode)}</div>`:''}<div class="acts"><button type="button" data-act="close">취소</button><button class="go">${f.id?'저장':'추가'}</button></div></form>`;
+const opt=(id,a,v,c='seg')=>`<div class="${c}" role="group">${a.map(o=>`<button type="button" data-act="opt" data-k="${id}" data-v="${esc(o)}" aria-pressed="${o===v}">${esc(o)}</button>`).join('')}</div>`;
+const openForm=()=>{const f=U.form,r=f.k==='routines',pl=f.k==='places',nm=r?'루틴':pl?'카테고리':'일정',ev=r&&f.freq==='이벤트',R=(n,x)=>`<div class="rsr"><b>${n}</b>${x}</div>`,I=(n,id,v,num)=>`<label class="rsr"><b>${n}</b><input id="${id}" required ${num?'type="number" inputmode="numeric" min="1" max="9999"':'type="date"'} value="${esc(v)}"></label>`;
+$('#dlg').innerHTML=`<form id="wf"><h2 id="dt">${nm} ${f.id?'수정':'추가'}</h2><input id="f-name" aria-label="${nm} 이름" required maxlength="${pl?12:40}" autocomplete="off" value="${esc(f.name)}" placeholder="${nm} 이름을 작성해요">${r?R('반복',opt('freq',FREQ,f.freq)):''}${ev||(!r&&!pl)?I('시작일','f-start',f.start)+I('종료일','f-end',f.end):''}${ev?R('이벤트 미션',opt('mode',['매일','주 1회','기간 중 1회'],f.mode)):''}${r&&(f.freq==='매주'||(ev&&f.mode==='주 1회'))?R('초기화 요일',opt('wd',[...WD],f.wd,'seg wds')):''}${r?R('체크 방식',opt('kind',['체크','횟수'],f.kind))+(f.kind==='횟수'?I('목표 횟수','f-target',f.target,1)+I('한 번에 늘어나는 횟수','f-step',f.step,1):'')+(D.places.length?`<div class="fpl"><b>카테고리</b>${opt('place',D.places,f.place,'chp')}</div>`:''):''}<div class="rsa"><button type="button" data-act="close">취소</button><button class="go">${f.id?'저장':'추가'}</button></div></form>`;
 if(!$('#dlg').open)$('#dlg').showModal()};
 const add=(k,p,f,w)=>{const d=k==='plans'?U.day:today();U.form={k,name:'',freq:f||'매일',place:p||D.places[0]||'기타',mode:'매일',start:d,end:d,wd:w||'월',kind:'체크',target:10,step:1};openForm();$('#f-name').focus()};
 
