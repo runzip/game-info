@@ -160,6 +160,12 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{
 .fs input::placeholder{color:light-dark(#8d998f,#8fa396);opacity:1}.fs select:has(option[value=""]:checked){color:light-dark(#6f7d73,#8fa396)}
 .fs input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px var(--card) inset!important;-webkit-text-fill-color:var(--ink)}
 .op{font-weight:400;font-size:13px;color:var(--dim);margin-left:4px;white-space:nowrap}.fs:has(.op) label:not(.ok){grid-template-columns:8em minmax(0,1fr)!important}
+/* 회원가입 입력란: 안내 문구 대신 시작 위치에 짧은 세로선 */
+.fs input::placeholder{color:transparent!important}
+.fs label:not(.ok){--c:5.6em;position:relative}.fs:has(.op) label:not(.ok){--c:8em}
+.fs label:not(.ok)>:is(input,select){padding-left:14px!important}
+.fs label:not(.ok):before{content:"";position:absolute;left:calc(var(--c) + 12px);top:50%;width:2px;height:18px;margin-top:-9px;border-radius:2px;background:light-dark(#a9b8ac,#5d7364);transition:background .15s;z-index:1;pointer-events:none}
+.fs label:not(.ok):focus-within:before{background:#4b6653}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>RunZip</a>
