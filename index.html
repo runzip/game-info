@@ -152,6 +152,14 @@ select{appearance:none;font:inherit;color:var(--ink);background:var(--bg) url("d
 .jo{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);color:var(--dim)}
 .fg{display:flex;align-items:center;justify-content:center;width:max-content;min-height:28px;margin:4px auto 0;padding:0 12px;font-size:13px;font-weight:400;line-height:1;color:var(--dim)}
 body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{flex:1 0 auto;width:100%}footer,header{flex:none}
+.fs{gap:0}.fs h2{margin-bottom:10px}.fs>p{margin:0 0 6px}.fs .ok+.ok{margin-top:14px}.fs .ok:first-of-type{margin-top:6px}
+.fs label:not(.ok):not([hidden]){display:grid!important;grid-template-columns:5.6em minmax(0,1fr);align-items:center;gap:12px!important;min-height:54px;border-bottom:1px solid var(--line);transition:border-color .15s,box-shadow .15s}
+.fs label:not(.ok):focus-within{border-color:#4b6653;box-shadow:0 1px 0 #4b6653}
+.fs label:not(.ok)>:is(input,select){border:0;border-radius:0;outline:0;box-shadow:none;background-color:transparent;padding:0;min-height:52px;font-weight:400}
+.fs select{padding-right:28px!important;background-position:right 2px center}
+.fs input::placeholder{color:light-dark(#8d998f,#8fa396);opacity:1}.fs select:has(option[value=""]:checked){color:light-dark(#6f7d73,#8fa396)}
+.fs input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px var(--card) inset!important;-webkit-text-fill-color:var(--ink)}
+.op{font-weight:400;font-size:13px;color:var(--dim);margin-left:4px;white-space:nowrap}.fs:has(.op) label:not(.ok){grid-template-columns:8em minmax(0,1fr)!important}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>RunZip</a>
@@ -250,7 +258,7 @@ const login=()=>ME?none('이미 로그인했어요'):`<div class="auth"><section
 <section class="card"><h2 class="lt">로그인</h2><form class="st" id="af">${emIn()}${pwIn(false)}<button class="go">로그인</button></form><button class="txt fg" data-act="forgot">비밀번호를 잊어버렸어요</button><p class="or">또는</p><button data-act="google" style="width:100%">구글로 로그인</button><p class="jo">아직 회원이 아니에요?<a class="btn" href="#signup">회원가입</a></p></section></div>`;
 /* 회원가입은 따로 한 화면으로 */
 const VIA=['네이버 검색','구글 검색','네이버 카페','유튜브','X (트위터)','인스타그램','디스코드','친구 · 지인 추천'];
-const viaIn=()=>`<label>가입 경로 (선택)<select id="g-via"><option value="">어디서 보고 왔는지 골라요</option>${VIA.map(v=>`<option>${v}</option>`).join('')}<option value="기타">기타 (직접 입력)</option></select></label><label id="g-vl" hidden>직접 입력<input id="g-vt" maxlength="30" autocomplete="off" placeholder="어디서 보고 왔는지 적어요"></label>`;
+const viaIn=()=>`<label><span>가입 경로<small class="op">(선택)</small></span><select id="g-via"><option value="">어디서 보고 왔는지 골라요</option>${VIA.map(v=>`<option>${v}</option>`).join('')}<option value="기타">기타 (직접 입력)</option></select></label><label id="g-vl" hidden>직접 입력<input id="g-vt" maxlength="30" autocomplete="off" placeholder="어디서 보고 왔는지 적어요"></label>`;
 const viaOf=()=>{const v=$('#g-via')?.value||'',x=$('#g-vt')?.value.trim();return v==='기타'&&x?'기타: '+x:v};
 const signup=()=>ME?none('이미 로그인했어요'):`<div class="gr"><a class="btn bk" href="#login">${ic('left')}로그인</a>${head('회원가입')}<form class="st" id="af"><div class="card fs"><h2>계정</h2>${emIn()}${pwIn(true)}${nickIn('')}</div><div class="card fs"><h2>어떻게 알고 왔어요?</h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><p class="or">또는</p><button data-act="google" style="width:100%">구글로 가입하기</button></div>`;
 
