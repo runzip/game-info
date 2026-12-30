@@ -145,6 +145,11 @@ nav .pvb{flex:none;align-self:center;min-height:34px;padding:0 14px;margin-left:
 .qt{display:flex;align-items:center;justify-content:center;width:max-content;min-height:44px;margin:14px auto 0;padding:0 14px;font-size:13px;color:var(--dim)}
 .swl{display:flex!important;align-items:center;justify-content:space-between;gap:16px;cursor:pointer}
 .swl input{appearance:none;flex:none;width:52px;height:30px;min-height:0;padding:0;margin:0;border:0;border-radius:99px;background:light-dark(#b9c4bb,#56645b);position:relative;cursor:pointer}.swl input:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.swl input:checked{background:#4b6653}.swl input:checked:after{left:25px}
+
+[hidden]{display:none!important}
+select{appearance:none;font:inherit;color:var(--ink);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8f82' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/18px;border:1px solid var(--line);border-radius:14px;padding:10px 44px 10px 14px;min-height:44px;width:100%;cursor:pointer}select option{background:light-dark(#fff,#1f2a24);color:var(--ink)}
+.fs{display:grid;gap:14px;margin:0}.fs h2,.lt{margin:0;font-size:22px}.lt{margin-bottom:16px}
+.jo{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);color:var(--dim)}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>RunZip</a>
@@ -237,9 +242,15 @@ const qrow=x=>`<div class="row"${adm('quiz',x)}><span class="tag">${esc(x.s)}</s
 const calc=()=>{const {goal,have,day}=U.calc,l=Math.max(0,goal-have);if(!l)return ['목표 달성','이미 목표만큼 모았어요'];if(!(day>0))return ['하루 개수를 적어요','0보다 큰 숫자가 필요해요'];const n=Math.ceil(l/day),d=new Date();d.setDate(d.getDate()+n);return [`${n.toLocaleString()}일 남았어요`,`${l.toLocaleString()}개를 더 모으면 돼요<br>${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일쯤이에요`]};
 const calcOut=()=>{const c=calc();return `<div class="big">${c[0]}</div><p>${c[1]}</p>`};
 
-const auth=up=>ME?none('이미 로그인했어요'):`<div class="auth"><section class="side"><h1 tabindex="-1">내 루틴이랑 일정을<br>어디서든 똑같이</h1><p>로그인하면 PC랑 휴대폰에서 이어서 체크해요<br>공략이랑 정답은 로그인 없이도 볼 수 있어요</p></section>
-<section class="card"><div class="tabs"><a href="#login" ${up?'':'aria-current="page"'}>로그인</a><a href="#signup" ${up?'aria-current="page"':''}>회원가입</a></div>
-<form class="st" id="af">${up?nickIn(''):''}<label>이메일<input id="a-em" type="email" required autocomplete="email" placeholder="이메일 주소를 적어요"></label><label>비밀번호<input id="a-pw" type="password" required minlength="6" autocomplete="${up?'new':'current'}-password" placeholder="${up?'여섯 글자 이상으로 적어요':'비밀번호를 적어요'}"></label>${up?agree():''}<button class="go">${up?'가입하기':'로그인'}</button></form>${up?'':'<button class="txt" data-act="forgot" style="width:100%">비밀번호를 잊어버렸어요</button>'}<p class="or">또는</p><button data-act="google" style="width:100%">구글로 ${up?'가입하기':'로그인'}</button></section></div>`;
+const emIn=()=>`<label>이메일<input id="a-em" type="email" required autocomplete="email" placeholder="이메일 주소를 적어요"></label>`;
+const pwIn=up=>`<label>비밀번호<input id="a-pw" type="password" required minlength="6" autocomplete="${up?'new':'current'}-password" placeholder="${up?'여섯 글자 이상으로 적어요':'비밀번호를 적어요'}"></label>`;
+const login=()=>ME?none('이미 로그인했어요'):`<div class="auth"><section class="side"><h1 tabindex="-1">내 루틴이랑 일정을<br>어디서든 똑같이</h1><p>로그인하면 PC랑 휴대폰에서 이어서 체크해요<br>공략이랑 정답은 로그인 없이도 볼 수 있어요</p></section>
+<section class="card"><h2 class="lt">로그인</h2><form class="st" id="af">${emIn()}${pwIn(false)}<button class="go">로그인</button></form><button class="txt" data-act="forgot" style="width:100%">비밀번호를 잊어버렸어요</button><p class="or">또는</p><button data-act="google" style="width:100%">구글로 로그인</button><p class="jo">아직 회원이 아니에요?<a class="btn" href="#signup">회원가입</a></p></section></div>`;
+/* 회원가입은 따로 한 화면으로 */
+const VIA=['네이버 검색','구글 검색','네이버 카페','유튜브','X (트위터)','인스타그램','디스코드','친구 · 지인 추천'];
+const viaIn=()=>`<label>가입 경로 (선택)<select id="g-via"><option value="">어디서 보고 왔는지 골라요</option>${VIA.map(v=>`<option>${v}</option>`).join('')}<option value="기타">기타 (직접 입력)</option></select></label><label id="g-vl" hidden>직접 입력<input id="g-vt" maxlength="30" autocomplete="off" placeholder="어디서 보고 왔는지 적어요"></label>`;
+const viaOf=()=>{const v=$('#g-via')?.value||'',x=$('#g-vt')?.value.trim();return v==='기타'&&x?'기타: '+x:v};
+const signup=()=>ME?none('이미 로그인했어요'):`<div class="gr"><a class="btn bk" href="#login">${ic('left')}로그인</a>${head('회원가입')}<form class="st" id="af"><div class="card fs"><h2>계정</h2>${emIn()}${pwIn(true)}${nickIn('')}</div><div class="card fs"><h2>어떻게 알고 왔어요?</h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><p class="or">또는</p><button data-act="google" style="width:100%">구글로 가입하기</button></div>`;
 
 const V={
 home:()=>`<h1 class="sr" tabindex="-1">RunZip</h1><div class="hero"><div id="car" tabindex="0" aria-label="추천 메뉴">${SL().map(s=>`<a href="${s[0]}">${s[4]}<div><b>${s[1]}</b><h2>${s[2]}</h2><p>${s[3]}</p></div></a>`).join('')}</div><div class="ctl"><button data-act="sl" data-v="-1" aria-label="이전 배너">${ic('left')}</button><span id="cn">1 / 3</span><button data-act="sl" data-v="1" aria-label="다음 배너">${ic('right')}</button></div></div>
@@ -328,7 +339,7 @@ const FB='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const CFG={apiKey:'AIzaSyBSVmqKZ56nT1rX-83huKSkOrUSnKwjaug',authDomain:'game-info-4731f.firebaseapp.com',projectId:'game-info-4731f',storageBucket:'game-info-4731f.firebasestorage.app',messagingSenderId:'1087619629352',appId:'1:1087619629352:web:2ac5b177dc8faedc2c101d'};
 const ref=(...p)=>F.doc(F.db,...p);
 const clean=o=>JSON.parse(JSON.stringify(o));
-const busy=()=>$('#dlg').open||/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName||'');
+const busy=()=>$('#dlg').open||$('#af,#wel,#nf')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
 const soft=()=>{if(!busy())render();else late=true};
 let late=false;document.addEventListener('focusout',()=>setTimeout(()=>{if(late&&!busy()){late=false;render()}},50));
 const err=e=>{const c=String(e?.code||'');toast({'auth/email-already-in-use':'이미 가입한 이메일이에요','auth/invalid-email':'이메일 주소를 다시 확인해요','auth/weak-password':'비밀번호를 여섯 글자 이상으로 적어요','auth/invalid-credential':'이메일이나 비밀번호가 맞지 않아요','auth/wrong-password':'이메일이나 비밀번호가 맞지 않아요','auth/user-not-found':'이메일이나 비밀번호가 맞지 않아요','auth/too-many-requests':'너무 여러 번 눌렀어요<br>조금 뒤에 다시 해요','auth/popup-blocked':'팝업이 막혀 있어요<br>팝업을 허용하고 다시 눌러요','auth/network-request-failed':'인터넷 연결을 확인해요','auth/operation-not-supported-in-this-environment':'크롬이나 사파리에서 열어요','permission-denied':'권한이 없어요'}[c]||'잘 안됐어요<br>조금 뒤에 다시 해요')};
@@ -346,16 +357,16 @@ if(!s.exists()){ME=null;NEW=u;if(location.hash==='#welcome')render();else locati
 ME={uid:u.uid,email:u.email,nick:s.data().nick,admin:ADMIN.includes(u.email)&&u.emailVerified};
 stop=F.onSnapshot(ref('data',u.uid),d=>{if(!d.exists()||d.metadata.hasPendingWrites||timer)return;const x=norm(d.data());if(JSON.stringify(x)!==JSON.stringify(D)){D=x;soft()}},()=>{});
 if(/^#(login|signup|welcome)$/.test(location.hash))location.hash='routine';else soft()}catch(e){err(e)}};
-const join=async(u,nick,consent)=>{const sid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>pad(b.toString(16))).join('');
-D=norm({...local(),consent,statId:sid});await F.setDoc(ref('data',u.uid),clean(D));await pushStat();await F.setDoc(ref('users',u.uid),{nick,email:u.email,joined:today()})};
+const join=async(u,nick,consent,via)=>{const sid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>pad(b.toString(16))).join('');
+D=norm({...local(),consent,statId:sid});await F.setDoc(ref('data',u.uid),clean(D));await pushStat();await F.setDoc(ref('users',u.uid),{nick,email:u.email,joined:today(),...(via?{via}:{})})};
 const boot=async()=>{try{const [a,u,f]=await Promise.all(['app','auth','firestore'].map(n=>import(FB+n+'.js')));const app=a.initializeApp(CFG);
 F={...u,...f,auth:u.getAuth(app),db:f.getFirestore(app)};F.auth.languageCode='ko';loadSite();if(!PV)F.onAuthStateChanged(F.auth,onUser)}catch(e){console.warn(e)}};
 const need=()=>{if(PV){toast('미리보기에서는 로그인하거나 가입할 수 없어요');return false}if(F)return true;toast('연결하는 중이에요<br>잠깐 뒤에 다시 눌러요')};
 
 const agree=()=>`<label class="ok"><input type="checkbox" id="g-a" required><span><b>(필수)</b> 만 14세 이상이고 <a href="#privacy" target="_blank">개인정보 처리방침</a>에 동의해요</span></label><label class="ok"><input type="checkbox" id="g-s"><span><b>(선택)</b> 루틴 통계에 참여할게요<small>인기 루틴 순위, 매일 · 매주 · 매달과 부카테고리별 체크 수를 모아서 사이트를 더 좋게 만드는 데 써요<br>누가 적었는지는 모으지 않고, 일정은 포함하지 않아요<br>체크하지 않으면 통계에 들어가지 않고 운영자 화면에도 나오지 않아요</small></span></label>`;
 const nickIn=v=>`<label>닉네임<input id="a-nick" required maxlength="12" autocomplete="nickname" value="${esc(v)}" placeholder="닉네임을 적어요"></label>`;
-V.login=()=>auth(false);V.signup=()=>auth(true);
-V.welcome=()=>NEW?`<div class="one card">${head('거의 다 됐어요')}<form class="st" id="wel">${nickIn((NEW.displayName||'').slice(0,12))}${agree()}<button class="go">시작하기</button></form><button data-act="out" style="width:100%;margin-top:10px">취소</button></div>`:none('로그인하면 볼 수 있어요');
+V.login=login;V.signup=signup;
+V.welcome=()=>NEW?`<div class="gr">${head('회원가입')}<form class="st" id="wel"><div class="card fs"><h2>계정</h2><p class="dim">${esc(NEW.email)}</p>${nickIn((NEW.displayName||'').slice(0,12))}</div><div class="card fs"><h2>어떻게 알고 왔어요?</h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><button data-act="out" style="width:100%;margin-top:10px">취소</button></div>`:none('로그인하면 볼 수 있어요');
 /* 설정: 눌러서 한 단계씩 들어가는 화면 */
 const go=(h,n,v='')=>`<a class="ln" href="#${h}"><strong>${n}</strong><span class="v">${v}</span>${ic('right')}</a>`;
 const sett=(n,b,back,bn)=>()=>ME?`<div class="gr">${back?`<a class="btn bk" href="#${back}">${ic('left')}${bn}</a>`:''}${head(n)}${b()}</div>`:none('로그인하면 볼 수 있어요');
@@ -369,8 +380,8 @@ V['me-stats']=sett('루틴 통계에 참여하기',()=>`<div class="card"><label
 V['me-privacy']=()=>`<div class="gr"><a class="btn bk" href="#me-info">${ic('left')}개인 및 정보</a>${V.privacy()}</div>`;
 V['me-quit']=sett('회원 탈퇴',()=>`<div class="card"><p style="line-height:1.8">탈퇴하면 루틴, 일정, 즐겨찾기와 회원 정보가 모두 지워져요<br>지운 정보는 되돌릴 수 없어요</p><button data-act="quit" class="red" style="width:100%;margin-top:22px">탈퇴하기</button></div>`,'me-info','개인 및 정보');
 V.privacy=()=>`<article class="card doc">${head('개인정보 처리방침')}<p>RunZip(런집)은 회원의 정보를 꼭 필요한 만큼만 모아요</p>
-<h3>모으는 정보</h3><p>가입할 때: 이메일, 닉네임, 가입한 날<br>사이트를 쓸 때: 직접 적은 루틴, 일정, 부카테고리, 즐겨찾기<br>비밀번호는 암호로 바뀌어 저장돼서 운영자도 알 수 없어요</p>
-<h3>쓰는 곳</h3><p>로그인, 비밀번호 찾기, 여러 기기에서 내 루틴과 일정을 이어서 보여 주는 데 써요</p>
+<h3>모으는 정보</h3><p>가입할 때: 이메일, 닉네임, 가입한 날, 가입 경로(선택)<br>사이트를 쓸 때: 직접 적은 루틴, 일정, 부카테고리, 즐겨찾기<br>비밀번호는 암호로 바뀌어 저장돼서 운영자도 알 수 없어요</p>
+<h3>쓰는 곳</h3><p>로그인, 비밀번호 찾기, 여러 기기에서 내 루틴과 일정을 이어서 보여 주는 데 써요<br>가입 경로는 어디서 알고 오는지 살펴보는 데 써요</p>
 <h3>루틴 통계 (선택)</h3><p>참여하겠다고 체크한 회원의 루틴 이름, 반복, 부카테고리, 체크한 횟수를 모아요<br>닉네임이나 이메일은 함께 저장하지 않고, 일정은 모으지 않아요<br>체크하지 않아도 사이트를 똑같이 쓸 수 있고, 설정에서 언제든 끌 수 있어요</p>
 <h3>보관하는 기간</h3><p>탈퇴할 때까지 보관하고, 탈퇴하면 바로 지워요</p>
 <h3>정보를 맡긴 곳</h3><p>Google의 Firebase에 저장해요<br>루틴과 일정은 서울에 있는 서버에, 로그인 정보는 미국에 있는 Google 서버에 저장돼요<br>다른 곳에 팔거나 넘기지 않아요</p>
@@ -385,6 +396,7 @@ V.admin=()=>{if(!ME?.admin)return none('관리자만 볼 수 있어요');if(!AD)
 const r=AD.stats.flatMap(s=>s.r||[]),names=AD.stats.flatMap(s=>[...new Set((s.r||[]).map(x=>x.n.trim()))].map(n=>({n}))),chk=k=>{const m={};for(const x of r)m[x[k]]=(m[x[k]]||0)+(x.c||0);return Object.entries(m).sort((a,b)=>b[1]-a[1])};
 return head('관리자 화면','<button data-act="reload">새로고침</button>')+`<div class="nums"><div class="card"><small>회원</small><b>${AD.users.length}명</b></div><div class="card"><small>통계 참여</small><b>${AD.stats.length}명</b></div><div class="card"><small>누적 체크</small><b>${r.reduce((a,x)=>a+(x.c||0),0).toLocaleString()}번</b></div></div>
 <div class="two" style="margin-top:20px"><div class="card"><h2 style="margin-bottom:12px">인기 루틴 순위</h2>${bars(count(names,x=>x.n).slice(0,20),'명')}</div><div class="col"><div class="card"><h2 style="margin-bottom:12px">반복별 체크</h2>${bars(chk('f'),'번')}</div><div class="card"><h2 style="margin-bottom:12px">부카테고리별 체크</h2>${bars(chk('p').slice(0,12),'번')}</div></div></div>
+<div class="card" style="margin-top:20px"><h2 style="margin-bottom:12px">가입 경로</h2>${bars(count(AD.users.filter(u=>u.via),u=>u.via).slice(0,20),'명')}</div>
 <div class="card" style="margin-top:20px"><h2 style="margin-bottom:12px">회원 목록</h2>${AD.users.map(u=>`<div class="row usr"><strong>${esc(u.nick)}</strong><span class="dim">${esc(u.email)}</span><small>${esc(u.joined)}</small></div>`).join('')||none('아직 회원이 없어요')}</div><p class="note">카테고리는 홈에서, 글과 문제는 각 화면에서 바로 추가할 수 있어요</p>`};
 
 /* 관리자 글쓰기 */
@@ -409,6 +421,7 @@ out:async()=>{await flush();await F.signOut(F.auth);location.hash='home'},
 quit:async(d,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 탈퇴하고 모두 지워져요';return}
 const u=F.auth.currentUser;if(Date.now()-new Date(u.metadata.lastSignInTime)>24e4){await F.signOut(F.auth);location.hash='login';return toast('안전하게 지우려고 확인이 필요해요<br>다시 로그인하고 바로 탈퇴해요')}
 try{clearTimeout(timer);timer=0;stop?.();stop=null;joining=true;if(D.statId)await F.deleteDoc(ref('stats',D.statId));await F.deleteDoc(ref('data',u.uid));await F.deleteDoc(ref('users',u.uid));await F.deleteUser(u);joining=false;await onUser(null);location.hash='home';toast('탈퇴했어요. 정보를 모두 지웠어요')}catch(e){joining=false;err(e)}}});
+document.addEventListener('change',e=>{if(e.target.id!=='g-via')return;const on=e.target.value==='기타';$('#g-vl').hidden=!on;if(on)$('#g-vt').focus()});
 document.addEventListener('change',async e=>{if(e.target.id!=='m-s'||!ME)return;const on=e.target.checked;e.target.disabled=true;try{D.consent=on;await F.setDoc(ref('data',ME.uid),clean(D));if(on)await pushStat();else await F.deleteDoc(ref('stats',D.statId));toast(on?'고마워요. 통계에 참여해요':'통계에서 빠졌어요')}catch(x){D.consent=!on;err(x)}render()});
 document.addEventListener('submit',async e=>{const f=e.target,id=f.id,b=f.querySelector('.go');if(!['af','wel','nf','sp'].includes(id))return;
 if(id==='sp'){if(!ME?.admin)return;const k=f.dataset.k,l=S[k],o={...(l.find(a=>a.id===f.dataset.id)||{id:nid()})};for(const i of f.querySelectorAll('[id^="s-"]')){const v=i.value.trim();if(v)o[i.id.slice(2)]=v;else delete o[i.id.slice(2)]}
@@ -418,8 +431,8 @@ const n=l.findIndex(a=>a.id===o.id);if(n>=0)l[n]=o;else if(k==='cats'||k==='quiz
 if(!need())return;b.disabled=true;const nick=$('#a-nick')?.value.trim();
 try{if($('#a-nick')&&!nick){toast('닉네임을 적어요');return}
 if(id==='nf'){await F.updateDoc(ref('users',ME.uid),{nick});ME.nick=nick;location.hash='me';toast('닉네임을 바꿨어요')}
-else if(id==='wel'){const u=NEW;await join(u,nick,$('#g-s').checked);await onUser(u);toast('가입했어요')}
-else if($('#a-nick')){const s=$('#g-s').checked;joining=true;try{const c=await F.createUserWithEmailAndPassword(F.auth,$('#a-em').value.trim(),$('#a-pw').value);await join(c.user,nick,s);joining=false;await onUser(c.user);toast('가입했어요')}finally{joining=false}}
+else if(id==='wel'){const u=NEW;await join(u,nick,$('#g-s').checked,viaOf());await onUser(u);toast('가입했어요')}
+else if($('#a-nick')){const s=$('#g-s').checked,w=viaOf();joining=true;try{const c=await F.createUserWithEmailAndPassword(F.auth,$('#a-em').value.trim(),$('#a-pw').value);await join(c.user,nick,s,w);joining=false;await onUser(c.user);toast('가입했어요')}finally{joining=false}}
 else await F.signInWithEmailAndPassword(F.auth,$('#a-em').value.trim(),$('#a-pw').value)}catch(x){err(x)}finally{b.disabled=false}});
 /* 관리자 카테고리 순서 바꾸기 */
 let cd=null;
