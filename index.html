@@ -260,22 +260,6 @@ dialog:has(#rs){width:min(760px,calc(100vw - 24px));padding:0;overflow:hidden}
 .evs .rl{margin-top:8px}.evs .rt:first-child{border-top:1px solid var(--line)}.evs .rl:has(p){margin:0}.evs .rl p{position:static;min-height:62px;padding-top:6px}
 #rs .rsr.swl{min-height:62px}#rs .swl input:checked:after{left:21px;right:auto;transform:none}
 #dt:focus{outline:0}
-/* 로그인: 가운데 한 칸 */
-main:has(.lgn){display:flex;flex-direction:column}main .lgn{width:min(420px,100%);margin:auto;padding:40px 38px 26px}main .lgn h1{margin:0 0 24px;font-size:30px;text-align:center;color:var(--ink)}
-.lgn .st{display:grid;gap:8px}.lgn label{display:block;font-size:0;margin:0}
-.lgn input,.fs label:not(.ok)>:is(input,select){height:50px;min-height:0;padding:0 16px!important;border:0;border-radius:12px;background-color:var(--bg);font-size:15px;font-weight:400}.lgn input{width:100%;margin:0}
-.lgn input::placeholder{font-size:14px;color:light-dark(#7d8a80,#8fa396);opacity:1}
-.lgn input:focus,.fs label:not(.ok)>:is(input,select):focus{outline:2px solid #6b826e;outline-offset:0}
-.lgn input:-webkit-autofill,.fs input:-webkit-autofill{-webkit-box-shadow:0 0 0 60px var(--bg) inset!important;-webkit-text-fill-color:var(--ink)}
-.lgn form>.go,.lgn .gg,main form.st>.go,main form.st+button{display:flex;align-items:center;justify-content:center;width:100%;height:50px;min-height:0;border:0;border-radius:12px}
-main .lgn form>.go{margin-top:8px;background:#6b826e;color:#fff}.lgn .gg{margin-top:8px;background:var(--bg);color:var(--ink)}.lgn button:not(.go):hover{border:0}
-.lnk{display:flex;align-items:center;justify-content:center;gap:4px;margin-top:14px;font-size:14px}.lnk>*{display:flex;align-items:center;min-height:44px;padding:0 10px}.lnk i{width:1px;min-height:14px;height:14px;padding:0;background:var(--line)}.lnk button{border:0;background:none;color:var(--dim);font-size:14px;font-weight:400}.lnk a{font-weight:700;color:var(--green);text-decoration:none}
-/* 회원가입 칸도 같은 모양 */
-.fs label:not(.ok):not([hidden]){border:0;min-height:58px}.fs label:not(.ok):focus-within{box-shadow:none}.fs label:not(.ok):before{display:none}
-.fs select{padding-right:40px!important;background-position:right 16px center}
-.fs label:not(.ok)>.st8{position:absolute;right:16px;top:50%;transform:translateY(-50%);pointer-events:none}.fs label:has(.st8:not(:empty))>input{padding-right:160px!important}
-.lgn input{display:block}.fs label:not(.ok){grid-template-columns:var(--c) minmax(0,1fr)!important}.fs label:not(.ok)>.st8{right:16px;margin:0;padding:0}
-.lgn .st label>input{margin:0!important}
 /* 추가 · 수정 창: 한 칸 정리형 */
 dialog:has(#wf){width:min(520px,calc(100vw - 24px));padding:28px 30px}#wf h2{margin:0 0 16px}
 #f-name{width:100%;height:50px;min-height:0;margin:0 0 6px;padding:0 16px;border:0;border-radius:12px;background:var(--bg);font-size:15px;font-weight:400}#f-name:focus,.rsr>input:focus{outline:2px solid #6b826e;outline-offset:0}
@@ -287,9 +271,18 @@ dialog .icp .opts{display:grid;max-height:200px}dialog .icp .opts button{padding
 dialog .acts{justify-content:flex-end}dialog .ask .acts{justify-content:center}dialog .acts button{flex:none;height:42px;min-height:0;padding:0 24px;border:0;border-radius:12px;background:none;color:var(--dim)}dialog .acts .go{background:#6b826e;color:#fff}
 dialog #sp :is(input,textarea){border:0;border-radius:12px;background:var(--bg);font-weight:400;font-size:15px}dialog #sp :is(input,textarea):focus{outline:2px solid #6b826e;outline-offset:0}
 @media(max-width:640px){#wf .seg button{padding:0 10px}#wf .wds button{width:32px;padding:0}}
-.lgw{display:grid;grid-template-columns:400px 420px;margin:auto;border-radius:26px;overflow:hidden}main .lgw .lgn{width:auto;margin:0;border:0;border-radius:0}
-.lgs{margin:0;padding:40px;background:#4b6653;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:18px}.lgs h2{margin:0;font-size:34px;line-height:1.35}.lgs p{margin:0;font-size:15px;line-height:1.7;color:#ffffffd9}
-@media(max-width:880px){.lgw{grid-template-columns:minmax(0,420px)}.lgs{padding:28px 32px;gap:10px}.lgs h2{font-size:26px}}
+/* 로그인: 한 덩어리형 */
+main:has(.lgn){display:flex;flex-direction:column}
+.lgw{display:grid;grid-template-columns:400px 460px;margin:auto;border-radius:26px;overflow:hidden}
+.lgs{margin:0;padding:44px 40px;background:#4b6653;color:#fff;display:flex;flex-direction:column;justify-content:center;gap:18px}.lgs h2{margin:0;font-size:34px;line-height:1.35}.lgs p{margin:0;font-size:15px;line-height:1.7;color:#ffffffd9}
+main .lgw .lgn{margin:0;padding:44px 42px;border:0;border-radius:0}main .lgn h1{margin:0 0 14px;font-size:30px;color:var(--ink)}
+.lgn form>.go,.lgn .gg,main form.st>.go,main form.st+button{display:flex;align-items:center;justify-content:center;width:100%;height:50px;min-height:0;border:0;border-radius:12px}
+main .lgn form>.go{margin-top:26px;background:#6b826e;color:#fff}.lgn .gg{border:1px solid var(--line);background:var(--card);color:var(--ink)}
+.lnk{display:flex;align-items:center;justify-content:space-between;margin-top:4px;font-size:14px}.lnk>*{display:flex;align-items:center;min-height:44px;padding:0}.lnk button{border:0;background:none;color:var(--dim);font-size:14px;font-weight:400}.lnk a{font-weight:700;color:var(--green);text-decoration:none}
+.lor{display:flex;align-items:center;gap:14px;margin:8px 0 18px;font-size:13px;color:var(--dim)}.lor:before,.lor:after{content:"";flex:1;height:1px;background:var(--line)}
+/* 로그인 · 회원가입 칸: 밑줄 목록, 세로 막대 없음 */
+.fs label:not(.ok):before{display:none}.fs label:not(.ok)>:is(input,select){padding-left:0!important}.fs label:not(.ok):not(#g-vl){--c:6.2em}.lgn .fs label:not(.ok){--c:5.4em}#g-vl{--c:6.2em}
+@media(max-width:920px){.lgw{grid-template-columns:minmax(0,460px)}.lgs{padding:28px 32px;gap:10px}.lgs h2{font-size:26px}main .lgw .lgn{padding:32px 24px}}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>런집</a>
@@ -410,7 +403,7 @@ const calcOut=()=>{const c=calc();return `<div class="big">${c[0]}</div><p>${c[1
 
 const emIn=up=>`<label>이메일<input id="a-em" type="email" required autocomplete="email" placeholder="${up?'아이디로 사용될 이메일 주소를 작성해요':'이메일 주소를 작성해요'}"></label>`;
 const pwIn=up=>`<label>비밀번호<input id="a-pw" type="password" required minlength="6" autocomplete="${up?'new':'current'}-password" placeholder="${up?'6자 이상으로 작성해요':'비밀번호를 작성해요'}"></label>`;
-const login=()=>ME?none('이미 로그인했어요'):`<div class="lgw"><section class="lgs"><h2>내 루틴이랑 일정을<br>어디서든 똑같이</h2><p>로그인하면 어느 PC에서든 이어서 체크해요<br>공략과 정답은 로그인 없이도 확인할 수 있어요</p></section><section class="card lgn"><h1 tabindex="-1">로그인</h1><form class="st" id="af">${emIn()}${pwIn(false)}<button class="go">로그인</button></form><button class="gg" data-act="google">구글로 로그인</button><div class="lnk"><button data-act="forgot">비밀번호를 잊어버렸어요</button><i></i><a href="#signup">회원가입</a></div></section></div>`;
+const login=()=>ME?none('이미 로그인했어요'):`<div class="lgw"><section class="lgs"><h2>내 루틴이랑 일정을<br>어디서든 똑같이</h2><p>로그인하면 어느 PC에서든 이어서 체크해요<br>공략과 정답은 로그인 없이도 확인할 수 있어요</p></section><section class="card lgn"><h1 tabindex="-1">로그인</h1><form class="st fs" id="af">${emIn()}${pwIn(false)}<button class="go">로그인</button></form><div class="lnk"><button data-act="forgot">비밀번호를 잊어버렸어요</button><a href="#signup">회원가입</a></div><p class="lor">또는</p><button class="gg" data-act="google">구글로 로그인</button></section></div>`;
 /* 회원가입은 따로 한 화면으로 */
 const VIA=['인터넷 검색','친구 · 지인 추천'];
 const viaIn=()=>`<label>경로<select id="g-via"><option value="" hidden>가입 경로를 선택해요</option>${VIA.map(v=>`<option>${v}</option>`).join('')}<option value="기타">기타 (직접입력)</option></select></label><label id="g-vl" hidden>직접 입력<input id="g-vt" maxlength="30" autocomplete="off"></label>`;
