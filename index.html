@@ -165,8 +165,17 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{
 .fs label:not(.ok)>:is(input,select){padding-left:14px!important}
 .fs label:not(.ok):before{content:"";position:absolute;left:calc(var(--c) + 12px);top:50%;width:2px;height:18px;margin-top:-9px;border-radius:2px;background:light-dark(#a9b8ac,#5d7364);transition:background .15s;z-index:1;pointer-events:none}
 .fs label:not(.ok):focus-within:before{background:#4b6653}
-.fs label:not(.ok){--c:8em;grid-template-columns:8em minmax(0,1fr) auto!important}
+.fs label:not(.ok){--c:8em;grid-template-columns:var(--c) minmax(0,1fr) auto!important}.fs.sh label:not(.ok){--c:5.2em}.fs.sh{margin-top:-8px}.fs.sh>.go{margin-top:22px}.fs.sh>p{margin:16px 0 -6px}
 #a-pm{font-size:14px;font-weight:700;color:light-dark(#4b6653,#9fc0a9)}#a-pm.red{color:light-dark(#e4002b,#ff7a90)}
+/* 펼침 목록 모양 (지원하지 않는 브라우저에서는 기본 모양) */
+@supports (appearance:base-select){
+#g-via,#g-via::picker(select){appearance:base-select}
+#g-via{display:flex;align-items:center}#g-via::picker-icon{display:none}
+#g-via::picker(select){margin-top:6px;padding:6px;border:1px solid var(--line);border-radius:18px;background:var(--card);box-shadow:0 10px 28px #0002}
+#g-via option{display:flex;align-items:center;min-height:44px;padding:0 14px;border-radius:12px;background:none;cursor:pointer}
+#g-via option::checkmark{display:none}#g-via option:is(:hover,:focus-visible){background:var(--soft);outline:0}#g-via option:checked{background:#4b6653;color:#fff}
+}
+form.st.fs{gap:0}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>RunZip</a>
@@ -260,14 +269,14 @@ const calc=()=>{const {goal,have,day}=U.calc,l=Math.max(0,goal-have);if(!l)retur
 const calcOut=()=>{const c=calc();return `<div class="big">${c[0]}</div><p>${c[1]}</p>`};
 
 const emIn=up=>`<label>이메일<input id="a-em" type="email" required autocomplete="email" placeholder="${up?'아이디로 사용될 이메일 주소를 작성해요':'이메일 주소를 적어요'}"></label>`;
-const pwIn=up=>`<label>비밀번호<input id="a-pw" type="password" required minlength="6" autocomplete="${up?'new':'current'}-password" placeholder="${up?'6자 이상':'비밀번호를 적어요'}"></label>`;
+const pwIn=up=>`<label>비밀번호<input id="a-pw" type="password" required minlength="6" autocomplete="${up?'new':'current'}-password" placeholder="${up?'6자 이상 입력':'비밀번호를 적어요'}"></label>`;
 const login=()=>ME?none('이미 로그인했어요'):`<div class="auth"><section class="side"><h1 tabindex="-1">내 루틴이랑 일정을<br>어디서든 똑같이</h1><p>로그인하면 어느 PC에서든 이어서 체크해요<br>공략이랑 정답은 로그인 없이도 볼 수 있어요</p></section>
-<section class="card"><h2 class="lt">로그인</h2><form class="st" id="af">${emIn()}${pwIn(false)}<button class="go">로그인</button></form><button class="txt fg" data-act="forgot">비밀번호를 잊어버렸어요</button><p class="or">또는</p><button data-act="google" style="width:100%">구글로 로그인</button><p class="jo">아직 회원이 아니에요?<a class="btn" href="#signup">회원가입</a></p></section></div>`;
+<section class="card"><h2 class="lt">로그인</h2><form class="st fs sh" id="af">${emIn()}${pwIn(false)}<button class="go">로그인</button></form><button class="txt fg" data-act="forgot">비밀번호를 잊어버렸어요</button><p class="or">또는</p><button data-act="google" style="width:100%">구글로 로그인</button><p class="jo">아직 회원이 아니에요?<a class="btn" href="#signup">회원가입</a></p></section></div>`;
 /* 회원가입은 따로 한 화면으로 */
 const VIA=['인터넷 검색','친구 · 지인 추천'];
 const viaIn=()=>`<label><span>가입 경로<small class="op">(선택)</small></span><select id="g-via"><option value="" hidden>어디서 보고 왔는지 골라요</option>${VIA.map(v=>`<option>${v}</option>`).join('')}<option value="기타">기타 (직접입력)</option></select></label><label id="g-vl" hidden>직접 입력<input id="g-vt" maxlength="30" autocomplete="off"></label>`;
 const viaOf=()=>{const v=$('#g-via')?.value||'',x=$('#g-vt')?.value.trim();return v==='기타'&&x?'기타: '+x:v};
-const signup=()=>ME?none('이미 로그인했어요'):`<div class="gr"><a class="btn bk" href="#login">${ic('left')}로그인</a>${head('회원가입')}<form class="st" id="af"><div class="card fs"><h2>계정</h2>${emIn(true)}${pwIn(true)}<label>비밀번호 확인<input id="a-p2" type="password" required autocomplete="new-password" placeholder="비밀번호를 한 번 더 적어요"><span id="a-pm" role="status"></span></label>${nickIn('')}</div><div class="card fs"><h2>어떻게 알고 왔어요?</h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><p class="or">또는</p><button data-act="google" style="width:100%">구글로 가입하기</button></div>`;
+const signup=()=>ME?none('이미 로그인했어요'):`<div class="gr"><a class="btn bk" href="#login">${ic('left')}로그인</a>${head('회원가입')}<form class="st" id="af"><div class="card fs"><h2>계정</h2>${nickIn('')}${emIn(true)}${pwIn(true)}<label>비밀번호 확인<input id="a-p2" type="password" required autocomplete="new-password" placeholder="비밀번호를 한 번 더 입력해 주세요"><span id="a-pm" role="status"></span></label></div><div class="card fs"><h2>어떻게 알고 왔어요?</h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><p class="or">또는</p><button data-act="google" style="width:100%">구글로 가입하기</button></div>`;
 
 const V={
 home:()=>`<h1 class="sr" tabindex="-1">RunZip</h1><div class="hero"><div id="car" tabindex="0" aria-label="추천 메뉴">${SL().map(s=>`<a href="${s[0]}">${s[4]}<div><b>${s[1]}</b><h2>${s[2]}</h2><p>${s[3]}</p></div></a>`).join('')}</div><div class="ctl"><button data-act="sl" data-v="-1" aria-label="이전 배너">${ic('left')}</button><span id="cn">1 / 3</span><button data-act="sl" data-v="1" aria-label="다음 배너">${ic('right')}</button></div></div>
@@ -386,7 +395,7 @@ F={...u,...f,auth:u.getAuth(app),db:f.getFirestore(app)};F.auth.languageCode='ko
 const need=()=>{if(PV){toast('미리보기에서는 로그인하거나 가입할 수 없어요');return false}if(F)return true;toast('연결하는 중이에요<br>잠깐 뒤에 다시 눌러요')};
 
 const agree=()=>`<label class="ok"><input type="checkbox" id="g-a" required><span><b>(필수)</b> 만 14세 이상이고 <a href="#privacy" target="_blank">개인정보 처리방침</a>에 동의해요</span></label><label class="ok"><input type="checkbox" id="g-s"><span><b>(선택)</b> 사이트 통계에 참여할게요<small>자주 보는 화면, 즐겨찾기, 루틴과 체크 수를 모아서 사이트를 더 좋게 만드는 데 써요<br>닉네임이나 이메일은 함께 모으지 않고, 일정은 포함하지 않아요<br>체크하지 않으면 통계에 들어가지 않고 운영자 화면에도 나오지 않아요</small></span></label>`;
-const nickIn=v=>`<label>닉네임<input id="a-nick" required maxlength="12" autocomplete="nickname" value="${esc(v)}"></label>`;
+const nickIn=v=>`<label>닉네임<input id="a-nick" required maxlength="12" autocomplete="nickname" value="${esc(v)}" placeholder="12자 이내"></label>`;
 V.login=login;V.signup=signup;
 V.welcome=()=>NEW?`<div class="gr">${head('회원가입')}<form class="st" id="wel"><div class="card fs"><h2>계정</h2><p class="dim">${esc(NEW.email)}</p>${nickIn((NEW.displayName||'').slice(0,12))}</div><div class="card fs"><h2>어떻게 알고 왔어요?</h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><button data-act="out" style="width:100%;margin-top:10px">취소</button></div>`:none('로그인하면 볼 수 있어요');
 /* 설정: 눌러서 한 단계씩 들어가는 화면 */
@@ -398,7 +407,7 @@ V.me=sett('설정',()=>`<div class="card pf"><span class="av">${esc([...ME.nick]
 /* 닉네임은 한 번 바꾸면 30일 뒤에 다시 바꿀 수 있음 (저장소 규칙에서도 막음) */
 const nickNext=()=>ME.nickAt?ME.nickAt+30*864e5:0,nickLock=()=>nickNext()>Date.now();
 const nickDay=()=>{const d=new Date(nickNext()+6e4);return `${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 ${pad(d.getHours())}:${pad(d.getMinutes())}`};
-V['me-nick']=sett('닉네임',()=>nickLock()?`<div class="card" style="text-align:center;line-height:1.8"><strong style="font-size:20px">${esc(ME.nick)}</strong><p style="margin-top:10px">${nickDay()}부터 다시 바꿀 수 있어요</p><p class="dim">닉네임은 한 번 바꾸면 30일 뒤에 다시 바꿀 수 있어요</p></div>`:`<div class="card"><form class="st" id="nf">${nickIn(ME.nick)}<p class="dim" style="text-align:center">한 번 바꾸면 30일 뒤에 다시 바꿀 수 있어요</p><button class="go">닉네임 바꾸기</button></form></div>`,'me','설정');
+V['me-nick']=sett('닉네임',()=>nickLock()?`<div class="card" style="text-align:center;line-height:1.8"><strong style="font-size:20px">${esc(ME.nick)}</strong><p style="margin-top:10px">${nickDay()}부터 다시 바꿀 수 있어요</p><p class="dim">닉네임은 한 번 바꾸면 30일 뒤에 다시 바꿀 수 있어요</p></div>`:`<div class="card"><form class="st fs sh" id="nf">${nickIn(ME.nick)}<p class="dim" style="text-align:center">한 번 바꾸면 30일 뒤에 다시 바꿀 수 있어요</p><button class="go">닉네임 바꾸기</button></form></div>`,'me','설정');
 V['me-info']=sett('개인 및 정보',()=>`<div class="card ls"><div class="ln"><strong>이메일</strong><span class="v">${esc(ME.email)}</span></div>${hasPw()?go('me-pw','비밀번호 변경'):'<div class="ln"><strong>로그인 방법</strong><span class="v">구글 로그인</span></div>'}${go('me-stats','사이트 통계에 참여하기')}${go('me-privacy','개인정보 처리방침')}</div><a class="qt" href="#me-quit">회원 탈퇴</a>`,'me','설정');
 V['me-pw']=sett('비밀번호 변경',()=>`<div class="card"><p>아래 이메일로 비밀번호를 바꾸는 링크를 보내요</p><p style="margin:12px 0 22px"><strong>${esc(ME.email)}</strong></p><button class="go" data-act="pwmail" style="width:100%">메일 보내기</button></div>`,'me-info','개인 및 정보');
 V['me-stats']=sett('사이트 통계에 참여하기',()=>`<div class="card"><label class="swl"><strong>통계에 참여할게요</strong><input type="checkbox" role="switch" id="m-s" ${D.consent?'checked':''}></label><p class="dim" style="margin-top:14px;line-height:1.8">자주 보는 화면, 즐겨찾기, 루틴과 체크 수를 모아서 사이트를 더 좋게 만드는 데 써요<br>닉네임이나 이메일은 함께 모으지 않고, 일정은 포함하지 않아요<br>끄면 모아 둔 내 통계도 지워져요</p></div>`,'me-info','개인 및 정보');
