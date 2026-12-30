@@ -245,6 +245,7 @@ footer{background:var(--base);border-color:#ffffff33;color:#ffffffd0}footer a{co
 main>.chips [aria-pressed=true]{background:var(--deep);border-color:transparent}main>#qq{background:var(--card);border-color:transparent}main h1 .star[aria-pressed=false]{color:#fff}
 main form>.go{background:var(--deep);border-color:transparent}main .card>.go,main form.card>.go{background:var(--green)}
 main .card form>.go{background:var(--green)}
+.pvbar{padding-left:8px;gap:10px}.pvs{display:flex;gap:2px;padding:3px;border-radius:99px;background:#ffffff1f}.pvs button{min-height:34px;padding:0 16px;border:0;border-radius:99px;background:none;color:#ffffffb8}.pvs button[aria-pressed=true]{background:#6b826e;color:#fff}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>런집</a>
@@ -298,7 +299,9 @@ const catOf=id=>S.cats.find(c=>c.id===id),cn=id=>catOf(id)?.n||'기타',catsOf=t
 /* ── 방문자 각자의 루틴 · 일정 ── */
 const KEY='game-info-v1';
 /* 관리자가 비로그인 화면을 미리 보는 중인지 (이 탭에서만) */
-let PV=false;try{PV=sessionStorage.getItem('preview')==='1'}catch(e){}
+let PV=false,PM='';try{PM=sessionStorage.getItem('preview')||'';PV=!!PM}catch(e){}
+/* 미리보기 2: 방금 가입한 회원 화면. 서버와 연결되지 않는 가짜 회원이고 저장도 안 됨 */
+const PU={uid:'preview',nick:'새 회원',email:'',nickAt:0,admin:false};if(PM==='2')ME=PU;
 const norm=x=>({...x,routines:Array.isArray(x.routines)?x.routines:[],plans:Array.isArray(x.plans)?x.plans:[],favs:Array.isArray(x.favs)?x.favs:['내 루틴'],places:Array.isArray(x.places)?x.places:['대기실','공원','팜','테일즈북']});
 const local=()=>{if(!PV)try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.routines))return norm(s)}catch(e){}
 return norm({places:['대기실','테일즈북','상점','공원'],routines:[['일반/프리미엄 출석체크','대기실'],['메인 미션','테일즈북',10],['스페셜 미션','테일즈북',10],['VIP 데일리 기프트','상점'],['D-DAY 상점','상점'],['공원 한 바퀴 산책하기','공원']].map(([name,place,target],i)=>({id:'r'+(i+1),name,freq:'매일',place,...(target?{kind:'count',target,step:1}:{})}))})};
@@ -584,6 +587,7 @@ pick:(d,b)=>{for(const o of b.parentElement.children)o.setAttribute('aria-presse
 reload:()=>{AD=null;render()},
 nickgo:async(d,b)=>{const nick=d.v;b.disabled=true;try{if(await nickUsed(nick))throw{code:'nick'};const b2=F.writeBatch(F.db),od=ref('nicks',nk(ME.nick)),nd=ref('nicks',nk(nick)),same=nk(nick)===nk(ME.nick),had=(await F.getDoc(od)).data()?.u===ME.uid;b2.update(ref('users',ME.uid),{nick,nickAt:F.serverTimestamp()});if(!same||!had)b2.set(nd,{u:ME.uid});if(!same&&had)b2.delete(od);await b2.commit();ME.nick=nick;ME.nickAt=Date.now();$('#dlg').close();location.hash='me';toast('닉네임이 변경되었어요')}catch(e){$('#dlg').close();if(e?.code==='nick')nickSay('중복된 닉네임이에요');err(e)}finally{b.disabled=false}},
 preview:async()=>{await flush();try{sessionStorage.setItem('preview','1')}catch(e){return toast('이 브라우저에서는 미리보기를 사용할 수 없어요')}if(/^#(admin|me)/.test(location.hash))history.replaceState(null,'','#home');location.reload()},
+pvm:d=>{PM=d.v;sessionStorage.setItem('preview',PM);ME=PM==='2'?PU:null;D=local();U.np=null;pins.clear();pvb();render()},
 unpreview:()=>{sessionStorage.removeItem('preview');if(/^#(login|signup)$/.test(location.hash))history.replaceState(null,'','#home');location.reload()},
 google:async()=>{if(!need())return;try{await F.signInWithPopup(F.auth,new F.GoogleAuthProvider())}catch(e){if(!/popup-closed|cancelled/.test(e.code))err(e)}},
 forgot:async()=>{if(!need())return;const m=$('#a-em').value.trim();if(!m)return toast('이메일 주소를 먼저 작성해주세요');try{await F.sendPasswordResetEmail(F.auth,m);toast('비밀번호 변경 메일을 보냈어요<br>메일이 보이지 않으면 스팸함을 확인해주세요')}catch(e){err(e)}},
@@ -621,7 +625,9 @@ window.claude?.hot?.snapshot?.(()=>U);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 boot();
 
-if(PV){document.body.classList.add('pv');document.body.insertAdjacentHTML('beforeend','<div class="pvbar"><span>비로그인 화면이에요</span><button data-act="unpreview">미리보기 끝내기</button></div>')}
+function pvb(){$('.pvbar').innerHTML=`<span class="pvs" role="group" aria-label="미리볼 화면">${[['1','비로그인'],['2','새 회원']].map(([v,n])=>`<button data-act="pvm" data-v="${v}" aria-pressed="${PM===v}">${n}</button>`).join('')}</span><button data-act="unpreview">미리보기 끝내기</button>`}
+if(PV)for(const k of Object.keys(V))if(k==='me'||k.startsWith('me-'))V[k]=()=>head('설정')+`<div class="card">${none('미리보기에서는 설정을 이용할 수 없어요')}</div>`;
+if(PV){document.body.classList.add('pv');document.body.insertAdjacentHTML('beforeend','<div class="pvbar"></div>');pvb()}
 
 }
 </script></body></html>
