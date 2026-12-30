@@ -427,7 +427,7 @@ const nickLook=()=>{clearTimeout(nt);const q=++nq,n=nickOf();nickSay('',true);if
 nt=setTimeout(async()=>{try{const used=await nickUsed(n);if(q===nq)nickSay(used?'중복된 닉네임이에요':'사용할 수 있어요',!used)}catch(e){}},400)};
 document.addEventListener('input',e=>{if(e.target.id==='a-nick')nickLook()});
 V.login=login;V.signup=signup;
-V.hello=()=>ME?`<div class="card hi"><div class="art">${SL()[0][4]}</div><h1 tabindex="-1">${esc(ME.nick)}님, 반가워요</h1><p>매일 하는 일을 루틴으로 등록하고 하나씩 체크해요<br>시작하기 좋은 루틴 ${D.routines.length}개가 미리 등록되어 있어요</p><div class="hib"><button class="go" data-act="first">첫 루틴 만들기</button><a class="btn" href="#routine">내 루틴 보러 가기</a></div></div>`:none('로그인 후 이용할 수 있어요');
+V.hello=()=>ME?`<div class="card hi"><div class="art">${SL()[0][4]}</div><h1 tabindex="-1">${esc(ME.nick)}님, 반가워요</h1><p>매일 하는 일을 루틴으로 등록하고 하나씩 체크해요<br>시작하기 좋은 루틴 ${D.routines.length}개가 미리 등록되어 있어요</p><div class="hib"><a class="btn go" href="#home">홈으로</a><a class="btn" href="#routine">내 루틴 보러가기</a></div></div>`:none('로그인 후 이용할 수 있어요');
 V.welcome=()=>NEW?`<div class="gr">${head('회원가입')}<form class="st" id="wel"><div class="card fs"><h2>계정<small class="op">(필수)</small></h2><p class="dim">${esc(NEW.email)}</p>${nickIn((NEW.displayName||'').slice(0,12))}</div><div class="card fs"><h2>가입 경로<small class="op">(선택)</small></h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><button data-act="out" style="width:100%;margin-top:10px">취소</button></div>`:none('로그인 후 이용할 수 있어요');
 /* 설정: 눌러서 한 단계씩 들어가는 화면 */
 const go=(h,n,v='')=>`<a class="ln" href="#${h}"><strong>${n}</strong><span class="v">${v}</span>${ic('right')}</a>`;
@@ -470,7 +470,6 @@ $('#dlg').innerHTML=`<form class="st" id="sp" data-k="${k}" data-id="${id||''}">
 $('#dlg').showModal();$('#dlg input,#dlg textarea')?.focus()};
 Object.assign(A,{
 post:d=>openPost(d.k,d.id),
-first:()=>{location.hash='routine';setTimeout(()=>add('routines'),80)},
 pick:(d,b)=>{for(const o of b.parentElement.children)o.setAttribute('aria-pressed',o===b)},
 reload:()=>{AD=null;render()},
 preview:async()=>{await flush();try{sessionStorage.setItem('preview','1')}catch(e){return toast('이 브라우저에서는 미리보기를 사용할 수 없어요')}if(/^#(admin|me)/.test(location.hash))history.replaceState(null,'','#home');location.reload()},
