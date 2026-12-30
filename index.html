@@ -209,6 +209,7 @@ div.rt{display:flex;align-items:center;gap:12px;cursor:grab}.rl>.rt.drag{opacity
 input[type=number]{appearance:textfield}input[type=number]::-webkit-inner-spin-button{display:none}
 #toast{background:#6b826e;font-weight:500;animation:tin .25s ease-out}#toast.bye{opacity:0;transition:opacity .7s ease}@keyframes tin{from{opacity:0}}
 div.rt{gap:14px}.rn .nn{gap:0}.rn .ni:focus{outline:2px solid var(--green);outline-offset:0}
+.sub[draggable]{cursor:grab}.sg.drag{opacity:.4}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>런집</a>
@@ -338,7 +339,7 @@ quiz:()=>head('스펙왕 정답 모음',addBtn('quiz'))+`<input id="qq" value="$
 calc:()=>head('모으기 계산기')+`<div class="two"><form class="card st" id="cf">${[['goal','목표 개수'],['have','지금 가진 개수'],['day','하루에 모으는 개수']].map(x=>`<label>${x[1]}<input id="c-${x[0]}" type="number" min="0" inputmode="numeric" value="${U.calc[x[0]]}"></label>`).join('')}</form><div class="card mid" id="co" aria-live="polite">${calcOut()}</div></div>`,
 routine:()=>{if(!ME)return head('내 루틴')+`<div class="card">${lock()}</div>`;const l=D.routines.filter(r=>r.freq===U.fr),ps=[...D.places,...(l.some(r=>!D.places.includes(r.place))?['기타']:[])],d=new Date(),de=all().filter(e=>e.start<=U.day&&e.end>=U.day);
 return head('오늘의 루틴'+star('내 루틴'),'<div class="hb"><button data-act="rset">루틴 설정</button><button class="go" data-act="add" data-k="routines">루틴 추가</button></div>')+`<p class="dim" style="margin:-10px 0 18px">${md(today())} ${DOW[d.getDay()]}요일</p>
-<div class="two"><div class="card">${chips('fr',FREQ,[])}${bar(l,{매주:'이번 주',매달:'이번 달'}[U.fr])}${ps.map(p=>{const g=l.filter(r=>p==='기타'&&!D.places.includes(p)?!D.places.includes(r.place):r.place===p);return `<div class="sub" ${D.places.includes(p)?`data-ctx="places" data-id="${esc(p)}"`:''}><h3>${esc(p)}</h3>${D.places.includes(p)?`<button data-act="add" data-k="routines" data-p="${esc(p)}" aria-label="${esc(p)} 루틴 추가">${ic('plus')}</button>`:''}</div><div class="rl">${sink(g).map(r=>rrow(r,false)).join('')}</div>`}).join('')}<button class="more" data-act="add" data-k="places">부카테고리 추가</button><p class="note">우클릭하면 수정하거나 삭제할 수 있어요${ME?'':'<br>지금은 이 기기에만 저장돼요. <a href="#login" style="text-decoration:underline">로그인</a>하면 어디서든 이어서 볼 수 있어요'}</p></div>
+<div class="two"><div class="card">${chips('fr',FREQ,[])}${bar(l,{매주:'이번 주',매달:'이번 달'}[U.fr])}${ps.map(p=>{const g=l.filter(r=>p==='기타'&&!D.places.includes(p)?!D.places.includes(r.place):r.place===p);return `<div class="sg" data-p="${esc(p)}"><div class="sub" ${D.places.includes(p)?`data-ctx="places" data-id="${esc(p)}" draggable="true"`:''}><h3>${esc(p)}</h3>${D.places.includes(p)?`<button data-act="add" data-k="routines" data-p="${esc(p)}" aria-label="${esc(p)} 루틴 추가">${ic('plus')}</button>`:''}</div><div class="rl">${sink(g).map(r=>rrow(r,false)).join('')}</div></div>`}).join('')}<button class="more" data-act="add" data-k="places">부카테고리 추가</button><p class="note">잡고 끌면 순서를 바꿀 수 있어요<br>우클릭하면 수정하거나 삭제할 수 있어요${ME?'':'<br>지금은 이 기기에만 저장돼요. <a href="#login" style="text-decoration:underline">로그인</a>하면 어디서든 이어서 볼 수 있어요'}</p></div>
 <div class="col"><div class="card">${month()}</div><div class="card"><div class="head"><h2>${md(U.day)}</h2><button data-act="add" data-k="plans">일정 추가</button></div>${de.map(ev).join('')||none('등록된 일정이 없어요')}</div></div></div>`},
 search:()=>{const q=U.q.trim().toLowerCase();if(!q)return head('검색')+none('검색어를 작성해주세요');const hit=a=>a.filter(x=>(x.title+x.body+cn(x.cat)).toLowerCase().includes(q)),z=S.quiz.filter(x=>(x.s+' '+x.q+' '+x.a).toLowerCase().includes(q));
 return head(`‘${esc(U.q)}’ 검색 결과`)+([['공략','guide',hit(S.guides)],['소식','news',hit(S.news)]].filter(x=>x[2].length).map(x=>`<div class="card" style="margin-bottom:16px"><h2>${x[0]}</h2>${x[2].map(r=>row(x[1],r)).join('')}</div>`).join('')+(z.length?`<div class="card"><h2>스펙왕</h2>${z.map(qrow).join('')}</div>`:'')||none('검색 결과가 없어요'))}};
@@ -413,14 +414,20 @@ const i=D[f.k].findIndex(a=>a.id===f.id);if(i>=0){const w=D[f.k][i];o.id=w.id;if
 if(r)U.fr=o.freq;
 if(!r){U.day=o.start;U.ym=o.start.slice(0,7)}save();$('#dlg').close();render()}});
 $('#dlg').addEventListener('close',()=>U.form=null);
-/* 루틴 순서 바꾸기: 같은 부카테고리 안에서 줄을 끌기 */
-let rd=null;
-document.addEventListener('dragstart',e=>{rd=e.target.closest?.('.rl>.rt')||null;if(rd){e.dataTransfer.effectAllowed='move';rd.classList.add('drag')}});
-document.addEventListener('dragover',e=>{if(!rd)return;const o=e.target.closest('.rl>.rt');if(!o||o.parentElement!==rd.parentElement)return;e.preventDefault();if(o===rd)return;const b=o.getBoundingClientRect();o[e.clientY>b.top+b.height/2?'after':'before'](rd)});
-document.addEventListener('drop',e=>{if(rd)e.preventDefault()});
-document.addEventListener('dragend',()=>{if(!rd)return;rd.classList.remove('drag');const ids=[...rd.parentElement.children].map(x=>x.dataset.id),at=D.routines.map((x,i)=>ids.includes(x.id)?i:-1).filter(i=>i>=0),by=ids.map(id=>D.routines.find(x=>x.id===id));rd=null;at.forEach((p,i)=>D.routines[p]=by[i]);save();render()});
+/* 순서 바꾸기: 루틴은 다른 부카테고리로도, 부카테고리는 통째로 끌기 */
+let rd=null,sd=null;
+document.addEventListener('dragstart',e=>{const q=e.target.closest?.bind(e.target);rd=q?.('.rl>.rt')||null;sd=rd?null:q?.('.sub[draggable]')?.parentElement||null;const x=rd||sd;if(!x)return;hideMenu();e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');if(sd){const b=sd.getBoundingClientRect();e.dataTransfer.setDragImage(sd,e.clientX-b.left,e.clientY-b.top)}setTimeout(()=>x.classList.add('drag'))});
+document.addEventListener('dragover',e=>{if(!rd&&!sd)return;const g=e.target.closest('.sg');if(!g)return;e.preventDefault();const low=x=>{const b=x.getBoundingClientRect();return e.clientY>b.top+b.height/2};
+if(sd){if(g!==sd)g[low(g)&&g.querySelector('.sub[draggable]')?'after':'before'](sd);return}
+const o=e.target.closest('.rl>.rt'),l=g.querySelector('.rl');if(o===rd)return;if(o)o[low(o)?'after':'before'](rd);else if(e.target.closest('.sub')){if(l.firstElementChild!==rd)l.prepend(rd)}else if(rd.parentElement!==l)l.append(rd)});
+document.addEventListener('drop',e=>{if(rd||sd)e.preventDefault()});
+document.addEventListener('dragend',()=>{if(!rd&&!sd)return;
+if(sd){const o=[...document.querySelectorAll('.sg')].map(x=>x.dataset.p);D.places.sort((a,b)=>o.indexOf(a)-o.indexOf(b))}
+else{const x=D.routines.find(a=>a.id===rd.dataset.id),p=rd.closest('.sg')?.dataset.p;if(x&&p&&(p!=='기타'||D.places.includes(x.place)))x.place=p;
+const ids=[...document.querySelectorAll('.rl>.rt')].map(a=>a.dataset.id),at=D.routines.map((a,i)=>ids.includes(a.id)?i:-1).filter(i=>i>=0),by=ids.map(id=>D.routines.find(a=>a.id===id)).filter(Boolean);at.forEach((q,i)=>D.routines[q]=by[i])}
+rd=sd=null;save();render()});
 /* 초기화 시각이 지나면 저절로 새 기간으로 */
-let sig='';setInterval(()=>{const s=D.routines.map(period).join();if(sig&&s!==sig)soft();sig=s},30000);
+let sig='';setInterval(()=>{if(rd||sd)return;const s=D.routines.map(period).join();if(sig&&s!==sig)soft();sig=s},30000);
 addEventListener('hashchange',()=>{hideMenu();render();scrollTo(0,0);$('#app h1')?.focus({preventScroll:true})});
 
 /* ── 로그인 · 저장소 (Firebase) ── */
@@ -429,7 +436,7 @@ const CFG={apiKey:'AIzaSyBSVmqKZ56nT1rX-83huKSkOrUSnKwjaug',authDomain:'game-inf
 const ref=(...p)=>F.doc(F.db,...p);
 const clean=o=>JSON.parse(JSON.stringify(o));
 const busy=()=>$('#dlg').open||$('#af,#wel,#nf')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
-const soft=()=>{if(!busy())render();else late=true};
+const soft=()=>{if(!busy()&&!rd&&!sd)render();else late=true};
 let late=false;document.addEventListener('focusout',()=>setTimeout(()=>{if(late&&!busy()){late=false;render()}},50));
 const err=e=>{const c=String(e?.code||'');toast({'auth/email-already-in-use':'이미 가입한 이메일이에요','auth/invalid-email':'이메일 주소를 다시 확인해주세요','auth/weak-password':'비밀번호를 6자 이상 작성해주세요','auth/invalid-credential':'이메일 또는 비밀번호가 일치하지 않아요','auth/wrong-password':'이메일 또는 비밀번호가 일치하지 않아요','auth/user-not-found':'이메일 또는 비밀번호가 일치하지 않아요','auth/too-many-requests':'시도 횟수가 너무 많아요<br>잠시 후 다시 시도해주세요','auth/popup-blocked':'팝업이 차단되어 있어요<br>팝업을 허용한 뒤 다시 시도해주세요','auth/network-request-failed':'인터넷 연결을 확인해주세요','auth/operation-not-supported-in-this-environment':'크롬 또는 엣지에서 이용해주세요',nick:'중복된 닉네임이에요<br>다른 닉네임을 작성해주세요','permission-denied':'권한이 없어요'}[c]||'문제가 발생했어요<br>잠시 후 다시 시도해주세요')};
 const statOf=()=>({r:D.routines.map(r=>({n:r.name,f:r.freq,p:r.place,c:r.cnt||0})),f:D.favs,u:today()});
