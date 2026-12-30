@@ -303,9 +303,11 @@ const done=r=>r.done===period(r);
 /* 횟수형 루틴: target 목표, step 한 번에 늘어나는 수, n 지금 횟수, np 그 횟수를 센 기간 */
 const isCnt=r=>r.kind==='count',num=r=>r.np===period(r)?Math.min(r.n||0,r.target):0;
 let lastCnt={};/* 빠르게 두 번 누르면 목표 또는 0 */
-const setNum=(r,v)=>{const n=Math.max(0,Math.min(r.target,Math.round(+v)||0)),was=done(r),full=n>=r.target;if(n){r.n=n;r.np=period(r)}else{delete r.n;delete r.np}
+const setNum=(r,v)=>{pin(r);const n=Math.max(0,Math.min(r.target,Math.round(+v)||0)),was=done(r),full=n>=r.target;if(n){r.n=n;r.np=period(r)}else{delete r.n;delete r.np}
 if(full&&!was){r.done=period(r);r.cnt=(r.cnt||0)+1}else if(!full&&was){delete r.done;r.cnt=Math.max(0,(r.cnt||0)-1)}};
-const sink=l=>D.keep?l:[...l].sort((a,b)=>done(a)-done(b));
+/* 누른 줄은 마우스가 그 목록을 벗어날 때까지 제자리에 둠: 줄이 바뀌면 다른 루틴이 눌리므로 */
+const pins=new Map(),pin=r=>{if(!pins.has(r.id))pins.set(r.id,done(r))},rank=r=>+(pins.has(r.id)?pins.get(r.id):done(r));
+const sink=l=>D.keep?l:[...l].sort((a,b)=>rank(a)-rank(b));
 
 const chips=(k,a,all=['전체'])=>`<div class="chips">${[...all,...a].map(c=>c.id?c:{id:c,n:c}).map(c=>`<button data-act="chip" data-k="${k}" data-v="${esc(c.id)}" aria-pressed="${U[k]===c.id}">${esc(c.n)}</button>`).join('')}</div>`;
 const star=(n,l=n)=>`<button class="star" data-act="fav" data-v="${esc(n)}" aria-pressed="${D.favs.includes(n)}" aria-label="${esc(l)} 즐겨찾기"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.500l2.600 5.400 5.900.800-4.300 4.100 1 5.900L12 16.900l-5.200 2.800 1-5.900L3.500 9.700l5.900-.800z"/></svg></button>`;
@@ -358,7 +360,7 @@ const signup=()=>ME?none('이미 로그인했어요'):`<div class="gr"><a class=
 const V={
 home:()=>`<h1 class="sr" tabindex="-1">RunZip</h1><div class="hero"><div id="car" tabindex="0" aria-label="추천 메뉴">${SL().map(s=>`<a href="${s[0]}">${s[4]}<div><b>${s[1]}</b><h2>${s[2]}</h2><p>${s[3]}</p></div></a>`).join('')}</div><div class="ctl"><button data-act="sl" data-v="-1" aria-label="이전 배너">${ic('left')}</button><span id="cn">1 / 3</span><button data-act="sl" data-v="1" aria-label="다음 배너">${ic('right')}</button></div></div>
 <section><div class="head"><h2>카테고리</h2></div><div class="cats">${S.cats.map(c=>`<div${adm('cats',c)}><a href="${href(c)}" ${/guides|news/.test(c.t)?`data-cat="${esc(c.id)}"`:''}><span>${ic(c.i)}</span>${esc(c.n)}</a>${star(c.id,c.n)}</div>`).join('')}${ME?.admin?`<button class="addc" data-act="post" data-k="cats">${ic('plus')}카테고리 추가</button>`:''}</div></section>
-<section class="two"><div class="card"><div class="head"><h2>오늘의 루틴</h2>${ME?'<a href="#routine">모두 보기</a>':''}</div>${!ME?lock():bar(D.routines)+D.routines.filter(active).sort((a,b)=>done(a)-done(b)).slice(0,5).map(r=>rrow(r)).join('')}</div><div class="card"><div class="head"><h2>다가오는 일정</h2></div>${upcoming().slice(0,5).map(ev).join('')||none('다가오는 일정이 없어요')}</div></section>
+<section class="two"><div class="card"><div class="head"><h2>오늘의 루틴</h2>${ME?'<a href="#routine">모두 보기</a>':''}</div>${!ME?lock():bar(D.routines)+D.routines.filter(active).sort((a,b)=>rank(a)-rank(b)).slice(0,5).map(r=>rrow(r)).join('')}</div><div class="card"><div class="head"><h2>다가오는 일정</h2></div>${upcoming().slice(0,5).map(ev).join('')||none('다가오는 일정이 없어요')}</div></section>
 <section><div class="head"><h2>새로 올라온 공략</h2><a href="#guides">모두 보기</a></div><div class="guides">${S.guides.slice(0,3).map(gcard).join('')}</div></section>
 <section class="card"><div class="head"><h2>최근 소식</h2><a href="#news">모두 보기</a></div>${S.news.slice(0,5).map(x=>row('news',x)).join('')}</section>`,
 guides:()=>{const a=S.guides.filter(g=>U.gc==='전체'||g.cat===U.gc);return head('공략',addBtn('guides'))+chips('gc',catsOf('guides'))+(a.length?`<div class="guides">${a.map(gcard).join('')}</div>`:none('아직 올라온 글이 없어요'))},
@@ -417,8 +419,8 @@ chip:d=>{U[d.k]=d.v;render();[...document.querySelectorAll(`[data-k="${d.k}"]`)]
 sl:d=>slide(+d.v),
 mon:d=>{const [y,m]=U.ym.split('-').map(Number),n=new Date(y,m-1+ +d.v,1);U.ym=isoD(n).slice(0,7);render();document.querySelector(`[data-act=mon][data-v="${d.v}"]`)?.focus()},
 day:d=>{U.day=d.v;U.ym=d.v.slice(0,7);if(location.hash!=='#routine')location.hash='routine';else{render();document.querySelector(`.d[data-v="${d.v}"]`)?.focus()}},
-check:d=>{if(d.off)return toast('이벤트 기간이 아니에요');const r=D.routines.find(x=>x.id===d.id);if(isCnt(r))setNum(r,done(r)?0:r.target);else if(done(r)){delete r.done;r.cnt=Math.max(0,(r.cnt||0)-1)}else{r.done=period(r);r.cnt=(r.cnt||0)+1}rdraw(d)},
-cnt:d=>{if(d.off)return toast('이벤트 기간이 아니에요');const r=D.routines.find(x=>x.id===d.id);const k=d.id+d.v,w=Date.now(),two=lastCnt.k===k&&w-lastCnt.t<450;lastCnt={k,t:w};setNum(r,two?(d.v>0?r.target:0):num(r)+d.v*r.step);rdraw(d)},
+check:d=>{if(d.off)return toast('이벤트 기간이 아니에요');const r=D.routines.find(x=>x.id===d.id);if(isCnt(r))setNum(r,done(r)?0:r.target);else if(pin(r),done(r)){delete r.done;r.cnt=Math.max(0,(r.cnt||0)-1)}else{r.done=period(r);r.cnt=(r.cnt||0)+1}rdraw(d)},
+cnt:d=>{if(d.off)return toast('이벤트 기간이 아니에요');const r=D.routines.find(x=>x.id===d.id);const k=d.id+d.v,w=Date.now(),two=lastCnt.k===k&&w-lastCnt.t<250;lastCnt={k,t:w};setNum(r,two?(d.v>0?r.target:0):num(r)+d.v*r.step);rdraw(d)},
 cnum:(d,b)=>{if(d.off)return toast('이벤트 기간이 아니에요');const r=D.routines.find(x=>x.id===d.id),i=document.createElement('input');i.className='ni';i.inputMode='numeric';i.maxLength=4;i.value=num(r);i.setAttribute('aria-label','횟수 작성');b.replaceWith(i);i.focus();i.select();let end=false;
 const fin=ok=>{if(end)return;end=true;if(ok)setNum(r,i.value);i.blur();rdraw({id:d.id,act:'cnum'},ok)};i.oninput=()=>{i.value=i.value.replace(/\D/g,'')};i.onblur=()=>fin(true);i.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();fin(true)}if(e.key==='Escape')fin(false)}},
 rset:()=>{$('#dlg').innerHTML=`<form class="st" id="rs"><h2 id="dt">루틴 설정</h2><label>하루 초기화 시각<select id="rs-h">${Array.from({length:24},(_,h)=>`<option value="${h}" ${h===HR()?'selected':''}>${pad(h)}:00</option>`).join('')}</select></label><label class="swl"><strong>완료한 루틴을 아래로 이동</strong><input type="checkbox" role="switch" id="rs-b" ${D.keep?'':'checked'}></label><div class="acts"><button type="button" data-act="close">취소</button><button class="go">저장</button></div></form>`;$('#dlg').showModal()},
@@ -454,9 +456,11 @@ document.addEventListener('dragend',()=>{if(!rd&&!sd)return;
 if(sd){const o=[...sd.parentElement.querySelectorAll('.sg')].map(x=>x.dataset.p);const s=o.filter(p=>D.places.includes(p));let i=0;D.places=D.places.map(p=>s.includes(p)?s[i++]:p)}
 else{const ids=[...document.querySelectorAll('.rl>.rt')].map(a=>a.dataset.id),at=D.routines.map((a,i)=>ids.includes(a.id)?i:-1).filter(i=>i>=0),by=ids.map(id=>D.routines.find(a=>a.id===id)).filter(Boolean);at.forEach((q,i)=>D.routines[q]=by[i])}
 rd=sd=null;save();render()});
+const unpin=e=>{if(!pins.size||rd||sd||busy())return;let go=false;const ls=new Set();for(const id of pins.keys()){const l=document.querySelector(`.rt[data-id="${id}"]`)?.parentElement;if(!l||!e.target||!l.contains(e.target)){pins.delete(id);if(l?.matches('.rl'))ls.add(l);else go=true}}if(go)return render();for(const l of ls){const o=sink([...l.children].map(x=>D.routines.find(a=>a.id===x.dataset.id)).filter(Boolean)).map(a=>a.id);[...l.children].sort((a,b)=>o.indexOf(a.dataset.id)-o.indexOf(b.dataset.id)).forEach(x=>l.append(x))}};
+document.addEventListener('pointermove',e=>{if(e.pointerType!=='touch')unpin(e)});document.documentElement.addEventListener('mouseleave',()=>unpin({}));
 /* 초기화 시각이 지나면 저절로 새 기간으로 */
 let sig='';setInterval(()=>{if(rd||sd)return;const s=D.routines.map(period).join();if(sig&&s!==sig)soft();sig=s},30000);
-addEventListener('hashchange',()=>{hideMenu();render();scrollTo(0,0);$('#app h1')?.focus({preventScroll:true})});
+addEventListener('hashchange',()=>{pins.clear();hideMenu();render();scrollTo(0,0);$('#app h1')?.focus({preventScroll:true})});
 
 /* ── 로그인 · 저장소 (Firebase) ── */
 const FB='https://www.gstatic.com/firebasejs/13.5.1/firebase-';
