@@ -419,7 +419,7 @@ const agree=()=>`<label class="ok all"><input type="checkbox" id="g-all"><span><
 const nickIn=v=>`<label>닉네임<input id="a-nick" spellcheck="false" required maxlength="12" autocomplete="nickname" value="${esc(v)}" placeholder="12자 이내로 작성해요"><span class="st8" id="a-nm" role="status"></span></label>`;
 /* 닉네임 중복 확인: 대소문자와 띄어쓰기만 다른 것도 같은 닉네임으로 봄 */
 const nk=n=>'n_'+n.toLowerCase().replaceAll(' ','');
-const nickBad=n=>n.includes('/')?'/는 사용할 수 없어요':'';
+const nickBad=n=>[...n.replaceAll(' ','')].length<2?'2자 이상 작성해주세요':n.includes('/')?'/는 사용할 수 없어요':'';
 const nickUsed=async n=>{if(ME&&nk(n)===nk(ME.nick))return false;const s=await F.getDoc(ref('nicks',nk(n)));return s.exists()&&s.data().u!==F.auth.currentUser?.uid};
 const nickOf=()=>$('#a-nick').value.normalize('NFC').trim().replace(/\s+/g,' ');
 let nt=0,nq=0;const nickSay=(m,ok)=>{const e=$('#a-nm');if(e){e.textContent=m;e.className='st8'+(ok?'':' red')}};
@@ -482,7 +482,7 @@ out:async()=>{await flush();await flushV();await F.signOut(F.auth);location.hash
 quit:async(d,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 탈퇴하고 모두 지워져요';return}
 const u=F.auth.currentUser;if(Date.now()-new Date(u.metadata.lastSignInTime)>24e4){await F.signOut(F.auth);location.hash='login';return toast('안전하게 지우려고 확인이 필요해요<br>다시 로그인하고 바로 탈퇴해요')}
 try{clearTimeout(timer);timer=0;VW={};stop?.();stop=null;joining=true;if(D.statId)await F.deleteDoc(ref('stats',D.statId));await F.deleteDoc(ref('data',u.uid));const kd=ref('nicks',nk(ME.nick)),mine=(await F.getDoc(kd)).data()?.u===u.uid,qb=F.writeBatch(F.db);qb.delete(ref('users',u.uid));if(mine)qb.delete(kd);await qb.commit();await F.deleteUser(u);joining=false;await onUser(null);location.hash='home';toast('탈퇴했어요. 정보를 모두 지웠어요')}catch(e){joining=false;err(e)}}});
-const pwSame=()=>{const a=$('#a-pw').value,c=$('#a-p2').value,m=$('#a-pm'),s=a===c;m.textContent=c?(s?'같아요':'달라요'):'';m.className='st8'+(s?'':' red')};
+const pwSame=()=>{const a=$('#a-pw').value,c=$('#a-p2').value,m=$('#a-pm'),s=a===c;m.textContent=c?(s?'비밀번호가 일치해요':'비밀번호가 일치하지 않아요'):'';m.className='st8'+(s?'':' red')};
 document.addEventListener('input',e=>{if(/^a-p[w2]$/.test(e.target.id)&&$('#a-p2'))pwSame()});
 document.addEventListener('change',e=>{const i=e.target.id;if(!/^g-(all|a|s)$/.test(i))return;const a=$('#g-all'),l=[$('#g-a'),$('#g-s')];if(i==='g-all')for(const x of l)x.checked=a.checked;else a.checked=l.every(x=>x.checked)});
 document.addEventListener('change',e=>{if(e.target.id!=='g-via')return;const on=e.target.value==='기타';$('#g-vl').hidden=!on;if(on)$('#g-vt').focus()});
@@ -492,10 +492,10 @@ if(id==='sp'){if(!ME?.admin)return;const k=f.dataset.k,l=S[k],o={...(l.find(a=>a
 for(const n of ['i','t','cat'])if($('#p-'+n))o[n]=picked(n)||'';if(k==='guides'||k==='news')o.date=o.date||today();
 if(o.end&&!o.start)o.start=o.end;if(o.start&&!o.end)o.end=o.start;if(o.end<o.start)return toast('종료일은 시작일보다 빠를 수 없어요');
 const n=l.findIndex(a=>a.id===o.id);if(n>=0)l[n]=o;else if(k==='cats'||k==='quiz')l.push(o);else l.unshift(o);$('#dlg').close();render();return siteSave(k)}
-if(id==='af'&&$('#a-p2')&&$('#a-p2').value!==$('#a-pw').value){pwSame();$('#a-p2').focus();return toast('비밀번호가 서로 달라요')}
+if(id==='af'&&$('#a-p2')&&$('#a-p2').value!==$('#a-pw').value){pwSame();$('#a-p2').focus();return toast('비밀번호가 일치하지 않아요')}
 if(!need())return;b.disabled=true;const nick=$('#a-nick')?nickOf():undefined;
 try{if($('#a-nick')&&!nick){toast('닉네임을 적어요');return}
-if(nick){const bad=nickBad(nick);if(bad){nickSay(bad);$('#a-nick').focus();return toast('닉네임에 '+bad)}}
+if(nick){const bad=nickBad(nick);if(bad){nickSay(bad);$('#a-nick').focus();return toast((bad[0]==='/'?'닉네임에 ':'닉네임을 ')+bad)}}
 if(id==='nf'){if(nick===ME.nick){toast('지금 쓰고 있는 닉네임이에요');return}if(await nickUsed(nick))throw{code:'nick'};const b2=F.writeBatch(F.db),od=ref('nicks',nk(ME.nick)),nd=ref('nicks',nk(nick)),same=nk(nick)===nk(ME.nick),had=(await F.getDoc(od)).data()?.u===ME.uid;b2.update(ref('users',ME.uid),{nick,nickAt:F.serverTimestamp()});if(!same||!had)b2.set(nd,{u:ME.uid});if(!same&&had)b2.delete(od);await b2.commit();ME.nick=nick;ME.nickAt=Date.now();location.hash='me';toast('닉네임을 바꿨어요')}
 else if(id==='wel'){const u=NEW;if(await nickUsed(nick))throw{code:'nick'};await join(u,nick,$('#g-s').checked,viaOf());await onUser(u);toast('가입했어요')}
 else if($('#a-nick')){const s=$('#g-s').checked,w=viaOf();if(await nickUsed(nick))throw{code:'nick'};joining=true;let nu=null;try{const c=await F.createUserWithEmailAndPassword(F.auth,$('#a-em').value.trim(),$('#a-pw').value);nu=c.user;await join(c.user,nick,s,w);joining=false;await onUser(c.user);toast('가입했어요')}catch(e){joining=false;if(nu)await onUser(nu);throw e}}
