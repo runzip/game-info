@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ko"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>게임 정보 모음</title>
+<title>RunZip 런집 · 테일즈런너 정보 모음</title>
 <!--x--><meta name="description" content="게임 공략, 소식, 스펙왕 정답과 계산기를 모은 한국어 팬 사이트. 방문자가 자기 루틴과 일정을 추가하고 매일 체크하며 달력으로 본다. 세이지 그린 바탕에 둥근 제목 글씨와 겨울 마을 그림 배너. 게임 위키, 루틴 체크, game guide fan site.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Jua&family=Noto+Sans+KR:wght@400;500;700&display=swap">
 <style>
@@ -134,12 +134,12 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 @media(max-width:640px){.usr strong{grid-column:auto;grid-row:auto}.nums{gap:8px}.nums .card{padding:14px 6px}}
 </style></head><body>
 <header><div class="w"><div class="top">
-<a class="logo" href="#home"><span id="lg"></span>게임 정보 모음</a>
+<a class="logo" href="#home"><span id="lg"></span>RunZip</a>
 <form id="sf" role="search"><input id="q" aria-label="사이트 검색" placeholder="맵, 아이템, 글 제목을 검색해요"><button>검색</button></form>
 <a class="btn" id="login" href="#login">로그인</a></div>
 <nav id="nav" aria-label="주 메뉴"></nav></div></header>
 <main class="w" id="app"></main>
-<footer><div class="w"><span>게임 정보 모음 · 팬이 만든 비공식 정보 사이트예요</span><a href="#privacy">개인정보 처리방침</a></div></footer>
+<footer><div class="w"><span>RunZip · 팬이 만든 비공식 정보 사이트예요</span><a href="#privacy">개인정보 처리방침</a></div></footer>
 <dialog id="dlg" aria-labelledby="dt"></dialog>
 <div id="menu" hidden></div>
 <div id="toast" role="status" hidden></div>
@@ -167,7 +167,7 @@ const DOW='일월화수목금토';
 
 /* ── 사이트 내용: 글은 여기서 채워요 ── */
 const FREQ=['매일','매주','매달','이벤트'];
-const ADMIN='temp132269@gmail.com';
+const ADMIN=['hello.runzip@gmail.com','temp132269@gmail.com'],MAIL='Hello.Runzip@gmail.com';
 let F=null,ME=null,NEW=null,AD=null,stop=null,timer=0,joining=false;
 const S={cats:[['맵 공략','map','guides'],['지름길','route','guides'],['옷','shirt','guides'],['펫','paw','guides'],['장비','box','guides'],['캐릭터','user','guides'],['이벤트','cal','news'],['스펙왕','crown','quiz'],['계산기','calc','calc'],['초보 가이드','book','guides'],['보상','gift','news'],['업데이트','clock','news']].map(([n,i,t])=>({id:n,n,i,t})),
 guides:[
@@ -227,7 +227,7 @@ const auth=up=>ME?none('이미 로그인했어요'):`<div class="auth"><section 
 <form class="st" id="af">${up?nickIn(''):''}<label>이메일<input id="a-em" type="email" required autocomplete="email" placeholder="이메일 주소를 적어요"></label><label>비밀번호<input id="a-pw" type="password" required minlength="6" autocomplete="${up?'new':'current'}-password" placeholder="${up?'여섯 글자 이상으로 적어요':'비밀번호를 적어요'}"></label>${up?agree():''}<button class="go">${up?'가입하기':'로그인'}</button></form>${up?'':'<button class="txt" data-act="forgot" style="width:100%">비밀번호를 잊어버렸어요</button>'}<p class="or">또는</p><button data-act="google" style="width:100%">구글로 ${up?'가입하기':'로그인'}</button></section></div>`;
 
 const V={
-home:()=>`<h1 class="sr" tabindex="-1">게임 정보 모음</h1><div class="hero"><div id="car" tabindex="0" aria-label="추천 메뉴">${SL().map(s=>`<a href="${s[0]}">${s[4]}<div><b>${s[1]}</b><h2>${s[2]}</h2><p>${s[3]}</p></div></a>`).join('')}</div><div class="ctl"><button data-act="sl" data-v="-1" aria-label="이전 배너">${ic('left')}</button><span id="cn">1 / 3</span><button data-act="sl" data-v="1" aria-label="다음 배너">${ic('right')}</button></div></div>
+home:()=>`<h1 class="sr" tabindex="-1">RunZip</h1><div class="hero"><div id="car" tabindex="0" aria-label="추천 메뉴">${SL().map(s=>`<a href="${s[0]}">${s[4]}<div><b>${s[1]}</b><h2>${s[2]}</h2><p>${s[3]}</p></div></a>`).join('')}</div><div class="ctl"><button data-act="sl" data-v="-1" aria-label="이전 배너">${ic('left')}</button><span id="cn">1 / 3</span><button data-act="sl" data-v="1" aria-label="다음 배너">${ic('right')}</button></div></div>
 <section><div class="head"><h2>카테고리</h2></div><div class="cats">${S.cats.map(c=>`<div${adm('cats',c)}><a href="${href(c)}" ${/guides|news/.test(c.t)?`data-cat="${esc(c.id)}"`:''}><span>${ic(c.i)}</span>${esc(c.n)}</a>${star(c.id,c.n)}</div>`).join('')}${ME?.admin?`<button class="addc" data-act="post" data-k="cats">${ic('plus')}카테고리 추가</button>`:''}</div></section>
 <section class="two"><div class="card"><div class="head"><h2>오늘의 루틴</h2><a href="#routine">모두 보기</a></div>${bar(D.routines)}${D.routines.filter(active).sort((a,b)=>done(a)-done(b)).slice(0,5).map(r=>rrow(r)).join('')}</div><div class="card"><div class="head"><h2>다가오는 일정</h2></div>${upcoming().slice(0,5).map(ev).join('')||none('다가오는 일정이 없어요')}</div></section>
 <section><div class="head"><h2>새로 올라온 공략</h2><a href="#guides">모두 보기</a></div><div class="guides">${S.guides.slice(0,3).map(gcard).join('')}</div></section>
@@ -328,7 +328,7 @@ const onUser=async u=>{if(joining)return;stop?.();stop=null;NEW=null;
 if(!u){ME=null;AD=null;D=local();soft();return}
 try{const s=await F.getDoc(ref('users',u.uid));
 if(!s.exists()){ME=null;NEW=u;if(location.hash==='#welcome')render();else location.hash='welcome';return}
-ME={uid:u.uid,email:u.email,nick:s.data().nick,admin:u.email===ADMIN&&u.emailVerified};
+ME={uid:u.uid,email:u.email,nick:s.data().nick,admin:ADMIN.includes(u.email)&&u.emailVerified};
 stop=F.onSnapshot(ref('data',u.uid),d=>{if(!d.exists()||d.metadata.hasPendingWrites||timer)return;const x=norm(d.data());if(JSON.stringify(x)!==JSON.stringify(D)){D=x;soft()}},()=>{});
 if(/^#(login|signup|welcome)$/.test(location.hash))location.hash='routine';else soft()}catch(e){err(e)}};
 const join=async(u,nick,consent)=>{const sid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>pad(b.toString(16))).join('');
@@ -344,14 +344,14 @@ V.welcome=()=>NEW?`<div class="one card">${head('거의 다 됐어요')}<form cl
 V.me=()=>ME?`<div class="one card">${head(esc(ME.nick))}<p class="dim" style="margin:-8px 0 18px">${esc(ME.email)}</p><form class="st" id="nf">${nickIn(ME.nick)}<button class="go">닉네임 바꾸기</button></form>
 <label class="ok" style="margin:22px 0"><input type="checkbox" id="m-s" ${D.consent?'checked':''}><span>루틴 통계에 참여할게요<small>언제든 켜고 끌 수 있어요. 끄면 모아 둔 내 통계도 지워져요</small></span></label>
 ${ME.admin?'<a class="btn go" href="#admin" style="width:100%;margin-bottom:10px">관리자 화면</a>':''}<button data-act="out" style="width:100%">로그아웃</button><button data-act="quit" class="red txt" style="width:100%">회원 탈퇴</button></div>`:none('로그인하면 볼 수 있어요');
-V.privacy=()=>`<article class="card doc">${head('개인정보 처리방침')}<p>게임 정보 모음은 회원의 정보를 꼭 필요한 만큼만 모아요</p>
+V.privacy=()=>`<article class="card doc">${head('개인정보 처리방침')}<p>RunZip(런집)은 회원의 정보를 꼭 필요한 만큼만 모아요</p>
 <h3>모으는 정보</h3><p>가입할 때: 이메일, 닉네임, 가입한 날<br>사이트를 쓸 때: 직접 적은 루틴, 일정, 부카테고리, 즐겨찾기<br>비밀번호는 암호로 바뀌어 저장돼서 운영자도 알 수 없어요</p>
 <h3>쓰는 곳</h3><p>로그인, 비밀번호 찾기, 여러 기기에서 내 루틴과 일정을 이어서 보여 주는 데 써요</p>
 <h3>루틴 통계 (선택)</h3><p>참여하겠다고 체크한 회원의 루틴 이름, 반복, 부카테고리, 체크한 횟수를 모아요<br>닉네임이나 이메일은 함께 저장하지 않고, 일정은 모으지 않아요<br>체크하지 않아도 사이트를 똑같이 쓸 수 있고, 내 정보에서 언제든 끌 수 있어요</p>
 <h3>보관하는 기간</h3><p>탈퇴할 때까지 보관하고, 탈퇴하면 바로 지워요</p>
 <h3>정보를 맡긴 곳</h3><p>Google의 Firebase에 저장해요<br>루틴과 일정은 서울에 있는 서버에, 로그인 정보는 미국에 있는 Google 서버에 저장돼요<br>다른 곳에 팔거나 넘기지 않아요</p>
 <h3>내 정보 고치기와 지우기</h3><p>내 정보 화면에서 닉네임을 바꾸거나 탈퇴할 수 있어요<br>만 14세 미만은 가입할 수 없어요</p>
-<h3>문의</h3><p>${ADMIN}</p><p class="dim">2026년 12월 29일부터 적용해요</p></article>`;
+<h3>문의</h3><p>${MAIL}</p><p class="dim">2026년 12월 29일부터 적용해요</p></article>`;
 
 /* 관리자 */
 const loadAdmin=async()=>{try{const [a,b]=await Promise.all(['users','stats'].map(n=>F.getDocs(F.collection(F.db,n))));AD={users:a.docs.map(d=>d.data()).sort((x,y)=>y.joined.localeCompare(x.joined)),stats:b.docs.map(d=>d.data())};render()}catch(e){err(e)}};
