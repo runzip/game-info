@@ -234,6 +234,17 @@ div.rt{gap:14px}.rn .nn{gap:0}.rn .ni:focus{outline:2px solid var(--green);outli
 /* 설정 창 카테고리 목록 */
 #rs-l{margin-top:6px;max-height:206px;overflow:auto;border:1px solid var(--line);border-radius:16px}.cr{display:flex;align-items:center;min-height:40px;padding:0 16px;cursor:grab;user-select:none}.cr+.cr{border-top:1px solid var(--line)}.cr.drag{opacity:.4}.cr:hover{background:var(--soft)}.cr input{height:32px;min-height:0;width:100%;padding:0 10px;margin:0 -11px}#rs-l p{margin:0;padding:10px 16px;text-align:center}
 .cn{display:flex;gap:8px;margin-top:8px}.cn input{flex:1;min-width:0}.cn button{flex:none;min-width:76px}
+/* 바탕은 메인 색상, 기능 칸은 흰색 */
+:root{--base:light-dark(#6b826e,#161d19);--deep:light-dark(#33483a,#a9cbb1)}
+html,body{background:var(--base)}main{background:var(--base)}
+main>.head h1,main>section:not(.card)>.head h2,main h1:not(.card h1,.hero h1,.hi h1){color:#fff}
+main>.dim,main>.empty,main>section:not(.card)>.head a{color:#ffffffd9}
+main>.head .go{background:var(--deep);border-color:transparent}main>.head button:not(.go,.star),main .card{border-color:transparent}
+footer{background:var(--base);border-color:#ffffff33;color:#ffffffd0}footer a{color:inherit}
+#toast{background:light-dark(#fff,#2b382f);color:light-dark(#4b6653,#e9f0ea);font-weight:700}
+main>.chips [aria-pressed=true]{background:var(--deep);border-color:transparent}main>#qq{background:var(--card);border-color:transparent}main h1 .star[aria-pressed=false]{color:#fff}
+main form>.go{background:var(--deep);border-color:transparent}main .card>.go,main form.card>.go{background:var(--green)}
+main .card form>.go{background:var(--green)}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>런집</a>
