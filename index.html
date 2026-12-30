@@ -416,17 +416,16 @@ const i=D[f.k].findIndex(a=>a.id===f.id);if(i>=0){const w=D[f.k][i];o.id=w.id;if
 if(r)U.fr=o.freq;
 if(!r){U.day=o.start;U.ym=o.start.slice(0,7)}save();$('#dlg').close();render()}});
 $('#dlg').addEventListener('close',()=>U.form=null);
-/* 순서 바꾸기: 루틴은 다른 부카테고리로도, 부카테고리는 통째로 끌기 */
+/* 순서 바꾸기: 루틴은 자기 부카테고리 안에서만, 부카테고리는 통째로 끌기 */
 let rd=null,sd=null;
 document.addEventListener('dragstart',e=>{const q=e.target.closest?.bind(e.target);rd=q?.('.rl>.rt')||null;sd=rd?null:q?.('.sub[draggable]')?.parentElement||null;const x=rd||sd;if(!x)return;hideMenu();e.dataTransfer.effectAllowed='move';e.dataTransfer.setData('text/plain','');if(sd){const b=sd.getBoundingClientRect();e.dataTransfer.setDragImage(sd,e.clientX-b.left,e.clientY-b.top)}setTimeout(()=>x.classList.add('drag'))});
-document.addEventListener('dragover',e=>{if(!rd&&!sd)return;const g=e.target.closest('.sg');if(!g)return;e.preventDefault();const low=x=>{const b=x.getBoundingClientRect();return e.clientY>b.top+b.height/2};
+document.addEventListener('dragover',e=>{if(!rd&&!sd)return;const g=e.target.closest('.sg');if(!g||(rd&&!g.contains(rd)))return;e.preventDefault();const low=x=>{const b=x.getBoundingClientRect();return e.clientY>b.top+b.height/2};
 if(sd){if(g!==sd)g[low(g)&&g.querySelector('.sub[draggable]')?'after':'before'](sd);return}
-const o=e.target.closest('.rl>.rt'),l=g.querySelector('.rl');if(o===rd)return;if(o)o[low(o)?'after':'before'](rd);else if(e.target.closest('.sub')){if(l.firstElementChild!==rd)l.prepend(rd)}else if(rd.parentElement!==l)l.append(rd)});
+const o=e.target.closest('.rl>.rt');if(o&&o!==rd&&o.parentElement===rd.parentElement)o[low(o)?'after':'before'](rd)});
 document.addEventListener('drop',e=>{if(rd||sd)e.preventDefault()});
 document.addEventListener('dragend',()=>{if(!rd&&!sd)return;
 if(sd){const o=[...document.querySelectorAll('.sg')].map(x=>x.dataset.p);D.places.sort((a,b)=>o.indexOf(a)-o.indexOf(b))}
-else{const x=D.routines.find(a=>a.id===rd.dataset.id),p=rd.closest('.sg')?.dataset.p;if(x&&p&&(p!=='기타'||D.places.includes(x.place)))x.place=p;
-const ids=[...document.querySelectorAll('.rl>.rt')].map(a=>a.dataset.id),at=D.routines.map((a,i)=>ids.includes(a.id)?i:-1).filter(i=>i>=0),by=ids.map(id=>D.routines.find(a=>a.id===id)).filter(Boolean);at.forEach((q,i)=>D.routines[q]=by[i])}
+else{const ids=[...document.querySelectorAll('.rl>.rt')].map(a=>a.dataset.id),at=D.routines.map((a,i)=>ids.includes(a.id)?i:-1).filter(i=>i>=0),by=ids.map(id=>D.routines.find(a=>a.id===id)).filter(Boolean);at.forEach((q,i)=>D.routines[q]=by[i])}
 rd=sd=null;save();render()});
 /* 초기화 시각이 지나면 저절로 새 기간으로 */
 let sig='';setInterval(()=>{if(rd||sd)return;const s=D.routines.map(period).join();if(sig&&s!==sig)soft();sig=s},30000);
