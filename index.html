@@ -150,6 +150,7 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 select{appearance:none;font:inherit;color:var(--ink);background:var(--bg) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237d8f82' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 14px center/18px;border:1px solid var(--line);border-radius:14px;padding:10px 44px 10px 14px;min-height:44px;width:100%;cursor:pointer}select option{background:light-dark(#fff,#1f2a24);color:var(--ink)}
 .fs{display:grid;gap:14px;margin:0}.fs h2,.lt{margin:0;font-size:22px}.lt{margin-bottom:16px}
 .jo{display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin:22px 0 0;padding-top:18px;border-top:1px solid var(--line);color:var(--dim)}
+.fg{display:flex;align-items:center;justify-content:center;width:max-content;min-height:28px;margin:4px auto 0;padding:0 12px;font-size:13px;font-weight:400;line-height:1;color:var(--dim)}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>RunZip</a>
@@ -245,7 +246,7 @@ const calcOut=()=>{const c=calc();return `<div class="big">${c[0]}</div><p>${c[1
 const emIn=()=>`<label>이메일<input id="a-em" type="email" required autocomplete="email" placeholder="이메일 주소를 적어요"></label>`;
 const pwIn=up=>`<label>비밀번호<input id="a-pw" type="password" required minlength="6" autocomplete="${up?'new':'current'}-password" placeholder="${up?'여섯 글자 이상으로 적어요':'비밀번호를 적어요'}"></label>`;
 const login=()=>ME?none('이미 로그인했어요'):`<div class="auth"><section class="side"><h1 tabindex="-1">내 루틴이랑 일정을<br>어디서든 똑같이</h1><p>로그인하면 PC랑 휴대폰에서 이어서 체크해요<br>공략이랑 정답은 로그인 없이도 볼 수 있어요</p></section>
-<section class="card"><h2 class="lt">로그인</h2><form class="st" id="af">${emIn()}${pwIn(false)}<button class="go">로그인</button></form><button class="txt" data-act="forgot" style="width:100%">비밀번호를 잊어버렸어요</button><p class="or">또는</p><button data-act="google" style="width:100%">구글로 로그인</button><p class="jo">아직 회원이 아니에요?<a class="btn" href="#signup">회원가입</a></p></section></div>`;
+<section class="card"><h2 class="lt">로그인</h2><form class="st" id="af">${emIn()}${pwIn(false)}<button class="go">로그인</button></form><button class="txt fg" data-act="forgot">비밀번호를 잊어버렸어요</button><p class="or">또는</p><button data-act="google" style="width:100%">구글로 로그인</button><p class="jo">아직 회원이 아니에요?<a class="btn" href="#signup">회원가입</a></p></section></div>`;
 /* 회원가입은 따로 한 화면으로 */
 const VIA=['네이버 검색','구글 검색','네이버 카페','유튜브','X (트위터)','인스타그램','디스코드','친구 · 지인 추천'];
 const viaIn=()=>`<label>가입 경로 (선택)<select id="g-via"><option value="">어디서 보고 왔는지 골라요</option>${VIA.map(v=>`<option>${v}</option>`).join('')}<option value="기타">기타 (직접 입력)</option></select></label><label id="g-vl" hidden>직접 입력<input id="g-vt" maxlength="30" autocomplete="off" placeholder="어디서 보고 왔는지 적어요"></label>`;
