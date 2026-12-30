@@ -136,6 +136,15 @@ textarea{font:inherit;color:var(--ink);background:var(--bg);border:1px solid var
 nav .pvb{flex:none;align-self:center;min-height:34px;padding:0 14px;margin-left:6px;font-size:14px;color:var(--green);display:flex;align-items:center;justify-content:center}
 .pvbar{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:8;display:flex;align-items:center;gap:14px;padding:8px 8px 8px 22px;border-radius:99px;background:#1f2a24;color:#fff;white-space:nowrap;box-shadow:0 6px 20px #0003}
 .pvbar button{min-height:40px;display:flex;align-items:center;justify-content:center}.pv #toast{bottom:88px}.pv footer{padding-bottom:80px}
+
+.gr{max-width:620px;margin:auto}.gr .bk{margin-bottom:16px}
+.pf{display:flex;align-items:center;gap:16px;margin-bottom:16px}.pf div{min-width:0}.pf strong,.pf small{display:block;overflow-wrap:anywhere}.pf small{margin-top:2px}
+.av{flex:none;width:56px;height:56px;border-radius:50%;background:var(--soft);color:var(--green);display:grid;place-items:center;font-weight:700;font-size:22px;line-height:1}
+.ls{padding-top:4px;padding-bottom:4px}.ln{display:flex;align-items:center;gap:12px;width:100%;min-height:60px;padding:8px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;color:var(--ink);text-align:left;justify-content:flex-start}.ln:last-child{border-bottom:0}
+.ln strong{flex:none}.ln .v{flex:1;min-width:0;text-align:right;color:var(--dim);overflow-wrap:anywhere;font-weight:400}.ln svg{flex:none;width:18px;height:18px;color:var(--dim)}
+.qt{display:flex;align-items:center;justify-content:center;width:max-content;min-height:44px;margin:14px auto 0;padding:0 14px;font-size:13px;color:var(--dim)}
+.swl{display:flex!important;align-items:center;justify-content:space-between;gap:16px;cursor:pointer}
+.swl input{appearance:none;flex:none;width:52px;height:30px;min-height:0;padding:0;margin:0;border:0;border-radius:99px;background:light-dark(#b9c4bb,#56645b);position:relative;cursor:pointer}.swl input:after{content:"";position:absolute;left:3px;top:3px;width:24px;height:24px;border-radius:50%;background:#fff;transition:left .15s}.swl input:checked{background:#4b6653}.swl input:checked:after{left:25px}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>RunZip</a>
@@ -347,16 +356,25 @@ const agree=()=>`<label class="ok"><input type="checkbox" id="g-a" required><spa
 const nickIn=v=>`<label>닉네임<input id="a-nick" required maxlength="12" autocomplete="nickname" value="${esc(v)}" placeholder="닉네임을 적어요"></label>`;
 V.login=()=>auth(false);V.signup=()=>auth(true);
 V.welcome=()=>NEW?`<div class="one card">${head('거의 다 됐어요')}<form class="st" id="wel">${nickIn((NEW.displayName||'').slice(0,12))}${agree()}<button class="go">시작하기</button></form><button data-act="out" style="width:100%;margin-top:10px">취소</button></div>`:none('로그인하면 볼 수 있어요');
-V.me=()=>ME?`<div class="one card">${head(esc(ME.nick))}<p class="dim" style="margin:-8px 0 18px">${esc(ME.email)}</p><form class="st" id="nf">${nickIn(ME.nick)}<button class="go">닉네임 바꾸기</button></form>
-<label class="ok" style="margin:22px 0"><input type="checkbox" id="m-s" ${D.consent?'checked':''}><span>루틴 통계에 참여할게요<small>언제든 켜고 끌 수 있어요. 끄면 모아 둔 내 통계도 지워져요</small></span></label>
-${ME.admin?'<a class="btn go" href="#admin" style="width:100%;margin-bottom:10px">관리자 화면</a>':''}<button data-act="out" style="width:100%">로그아웃</button><button data-act="quit" class="red txt" style="width:100%">회원 탈퇴</button></div>`:none('로그인하면 볼 수 있어요');
+/* 설정: 눌러서 한 단계씩 들어가는 화면 */
+const go=(h,n,v='')=>`<a class="ln" href="#${h}"><strong>${n}</strong><span class="v">${v}</span>${ic('right')}</a>`;
+const sett=(n,b,back,bn)=>()=>ME?`<div class="gr">${back?`<a class="btn bk" href="#${back}">${ic('left')}${bn}</a>`:''}${head(n)}${b()}</div>`:none('로그인하면 볼 수 있어요');
+const hasPw=()=>{const p=F?.auth.currentUser?.providerData;return !p||p.some(x=>x.providerId==='password')};
+V.me=sett('설정',()=>`<div class="card pf"><span class="av">${esc([...ME.nick][0]||'')}</span><div><strong>${esc(ME.nick)}</strong><small>${esc(ME.email)}</small></div></div>
+<div class="card ls">${go('me-nick','닉네임',esc(ME.nick))}${go('me-info','개인 및 정보')}${ME.admin?go('admin','관리자 화면'):''}<button class="ln" data-act="out"><strong>로그아웃</strong></button></div>`);
+V['me-nick']=sett('닉네임',()=>`<div class="card"><form class="st" id="nf">${nickIn(ME.nick)}<button class="go">닉네임 바꾸기</button></form></div>`,'me','설정');
+V['me-info']=sett('개인 및 정보',()=>`<div class="card ls"><div class="ln"><strong>이메일</strong><span class="v">${esc(ME.email)}</span></div>${hasPw()?go('me-pw','비밀번호 변경'):'<div class="ln"><strong>로그인 방법</strong><span class="v">구글 로그인</span></div>'}${go('me-stats','루틴 통계에 참여하기',D.consent?'참여 중':'참여 안 함')}${go('me-privacy','개인정보 처리방침')}</div><a class="qt" href="#me-quit">회원 탈퇴</a>`,'me','설정');
+V['me-pw']=sett('비밀번호 변경',()=>`<div class="card"><p>아래 이메일로 비밀번호를 바꾸는 링크를 보내요</p><p style="margin:12px 0 22px"><strong>${esc(ME.email)}</strong></p><button class="go" data-act="pwmail" style="width:100%">메일 보내기</button></div>`,'me-info','개인 및 정보');
+V['me-stats']=sett('루틴 통계에 참여하기',()=>`<div class="card"><label class="swl"><strong>통계에 참여할게요</strong><input type="checkbox" role="switch" id="m-s" ${D.consent?'checked':''}></label><p class="dim" style="margin-top:14px;line-height:1.8">인기 루틴 순위랑 체크 수를 모아서 사이트를 더 좋게 만드는 데 써요<br>누가 적었는지는 모으지 않고, 일정은 포함하지 않아요<br>끄면 모아 둔 내 통계도 지워져요</p></div>`,'me-info','개인 및 정보');
+V['me-privacy']=()=>`<div class="gr"><a class="btn bk" href="#me-info">${ic('left')}개인 및 정보</a>${V.privacy()}</div>`;
+V['me-quit']=sett('회원 탈퇴',()=>`<div class="card"><p style="line-height:1.8">탈퇴하면 루틴, 일정, 즐겨찾기와 회원 정보가 모두 지워져요<br>지운 정보는 되돌릴 수 없어요</p><button data-act="quit" class="red" style="width:100%;margin-top:22px">탈퇴하기</button></div>`,'me-info','개인 및 정보');
 V.privacy=()=>`<article class="card doc">${head('개인정보 처리방침')}<p>RunZip(런집)은 회원의 정보를 꼭 필요한 만큼만 모아요</p>
 <h3>모으는 정보</h3><p>가입할 때: 이메일, 닉네임, 가입한 날<br>사이트를 쓸 때: 직접 적은 루틴, 일정, 부카테고리, 즐겨찾기<br>비밀번호는 암호로 바뀌어 저장돼서 운영자도 알 수 없어요</p>
 <h3>쓰는 곳</h3><p>로그인, 비밀번호 찾기, 여러 기기에서 내 루틴과 일정을 이어서 보여 주는 데 써요</p>
-<h3>루틴 통계 (선택)</h3><p>참여하겠다고 체크한 회원의 루틴 이름, 반복, 부카테고리, 체크한 횟수를 모아요<br>닉네임이나 이메일은 함께 저장하지 않고, 일정은 모으지 않아요<br>체크하지 않아도 사이트를 똑같이 쓸 수 있고, 내 정보에서 언제든 끌 수 있어요</p>
+<h3>루틴 통계 (선택)</h3><p>참여하겠다고 체크한 회원의 루틴 이름, 반복, 부카테고리, 체크한 횟수를 모아요<br>닉네임이나 이메일은 함께 저장하지 않고, 일정은 모으지 않아요<br>체크하지 않아도 사이트를 똑같이 쓸 수 있고, 설정에서 언제든 끌 수 있어요</p>
 <h3>보관하는 기간</h3><p>탈퇴할 때까지 보관하고, 탈퇴하면 바로 지워요</p>
 <h3>정보를 맡긴 곳</h3><p>Google의 Firebase에 저장해요<br>루틴과 일정은 서울에 있는 서버에, 로그인 정보는 미국에 있는 Google 서버에 저장돼요<br>다른 곳에 팔거나 넘기지 않아요</p>
-<h3>내 정보 고치기와 지우기</h3><p>내 정보 화면에서 닉네임을 바꾸거나 탈퇴할 수 있어요<br>만 14세 미만은 가입할 수 없어요</p>
+<h3>내 정보 고치기와 지우기</h3><p>설정 화면에서 닉네임을 바꾸거나 탈퇴할 수 있어요<br>만 14세 미만은 가입할 수 없어요</p>
 <h3>문의</h3><p>${MAIL}</p><p class="dim">2026년 12월 29일부터 적용해요</p></article>`;
 
 /* 관리자 */
@@ -382,10 +400,11 @@ Object.assign(A,{
 post:d=>openPost(d.k,d.id),
 pick:(d,b)=>{for(const o of b.parentElement.children)o.setAttribute('aria-pressed',o===b)},
 reload:()=>{AD=null;render()},
-preview:async()=>{await flush();try{sessionStorage.setItem('preview','1')}catch(e){return toast('이 브라우저에서는 미리보기를 쓸 수 없어요')}if(/^#(admin|me)$/.test(location.hash))history.replaceState(null,'','#home');location.reload()},
+preview:async()=>{await flush();try{sessionStorage.setItem('preview','1')}catch(e){return toast('이 브라우저에서는 미리보기를 쓸 수 없어요')}if(/^#(admin|me)/.test(location.hash))history.replaceState(null,'','#home');location.reload()},
 unpreview:()=>{sessionStorage.removeItem('preview');if(/^#(login|signup)$/.test(location.hash))history.replaceState(null,'','#home');location.reload()},
 google:async()=>{if(!need())return;try{await F.signInWithPopup(F.auth,new F.GoogleAuthProvider())}catch(e){if(!/popup-closed|cancelled/.test(e.code))err(e)}},
 forgot:async()=>{if(!need())return;const m=$('#a-em').value.trim();if(!m)return toast('이메일을 먼저 적어요');try{await F.sendPasswordResetEmail(F.auth,m);toast('비밀번호를 바꾸는 메일을 보냈어요<br>안 보이면 스팸함도 확인해요')}catch(e){err(e)}},
+pwmail:async(d,b)=>{b.disabled=true;try{await F.sendPasswordResetEmail(F.auth,ME.email);toast('메일을 보냈어요<br>안 보이면 스팸함도 확인해요')}catch(e){err(e)}finally{b.disabled=false}},
 out:async()=>{await flush();await F.signOut(F.auth);location.hash='home'},
 quit:async(d,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 탈퇴하고 모두 지워져요';return}
 const u=F.auth.currentUser;if(Date.now()-new Date(u.metadata.lastSignInTime)>24e4){await F.signOut(F.auth);location.hash='login';return toast('안전하게 지우려고 확인이 필요해요<br>다시 로그인하고 바로 탈퇴해요')}
@@ -398,7 +417,7 @@ if(o.end&&!o.start)o.start=o.end;if(o.start&&!o.end)o.end=o.start;if(o.end<o.sta
 const n=l.findIndex(a=>a.id===o.id);if(n>=0)l[n]=o;else if(k==='cats'||k==='quiz')l.push(o);else l.unshift(o);$('#dlg').close();render();return siteSave(k)}
 if(!need())return;b.disabled=true;const nick=$('#a-nick')?.value.trim();
 try{if($('#a-nick')&&!nick){toast('닉네임을 적어요');return}
-if(id==='nf'){await F.updateDoc(ref('users',ME.uid),{nick});ME.nick=nick;render();toast('닉네임을 바꿨어요')}
+if(id==='nf'){await F.updateDoc(ref('users',ME.uid),{nick});ME.nick=nick;location.hash='me';toast('닉네임을 바꿨어요')}
 else if(id==='wel'){const u=NEW;await join(u,nick,$('#g-s').checked);await onUser(u);toast('가입했어요')}
 else if($('#a-nick')){const s=$('#g-s').checked;joining=true;try{const c=await F.createUserWithEmailAndPassword(F.auth,$('#a-em').value.trim(),$('#a-pw').value);await join(c.user,nick,s);joining=false;await onUser(c.user);toast('가입했어요')}finally{joining=false}}
 else await F.signInWithEmailAndPassword(F.auth,$('#a-em').value.trim(),$('#a-pw').value)}catch(x){err(x)}finally{b.disabled=false}});
