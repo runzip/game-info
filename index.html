@@ -166,7 +166,7 @@ body{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column}#app{
 .fs label:not(.ok):before{content:"";position:absolute;left:calc(var(--c) + 12px);top:50%;width:2px;height:18px;margin-top:-9px;border-radius:2px;background:light-dark(#a9b8ac,#5d7364);transition:background .15s;z-index:1;pointer-events:none}
 .fs label:not(.ok):focus-within:before{background:#4b6653}
 .fs label:not(.ok){--c:5.85em;grid-template-columns:var(--c) minmax(0,1fr) auto!important}.fs.sh label:not(.ok){--c:5.2em}.fs.sh{margin-top:-8px}.fs.sh>.go{margin-top:22px}.fs.sh>p{margin:16px 0 -6px}
-#a-pm{font-size:14px;font-weight:700;color:light-dark(#4b6653,#9fc0a9)}#a-pm.red{color:light-dark(#e4002b,#ff7a90)}
+.st8{font-size:14px;font-weight:700;color:light-dark(#4b6653,#9fc0a9)}.st8.red{color:light-dark(#e4002b,#ff7a90)}
 /* 펼침 목록 모양 (지원하지 않는 브라우저에서는 기본 모양) */
 @supports (appearance:base-select){
 #g-via,#g-via::picker(select){appearance:base-select}
@@ -182,6 +182,9 @@ form.st.fs{gap:0}
 .law p{word-break:normal;overflow-wrap:anywhere}
 .fs .ok.all{align-items:center;margin:4px 0 0!important;padding-bottom:14px;border-bottom:1px solid var(--line)}.fs .ok.all .dim{font-size:13px}.ok.all input{margin:0}.fs .ok.all+.ok{margin-top:16px}
 .law b{display:block;margin-bottom:2px}.law p{margin-bottom:18px}
+.st8{white-space:nowrap}
+.hi{max-width:720px;margin:auto;padding:0;overflow:hidden;text-align:center}.hi .art{position:relative;height:260px;overflow:hidden}.hi .art svg{position:absolute;inset:0;width:100%;height:100%}
+.hi h1{margin:32px 24px 10px;overflow-wrap:anywhere}.hi p{margin:0 24px;line-height:1.8;color:var(--dim)}.hib{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;padding:26px 24px 36px}.hib>*{display:flex;align-items:center;justify-content:center;min-width:190px}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home"><span id="lg"></span>RunZip</a>
@@ -282,7 +285,7 @@ const login=()=>ME?none('이미 로그인했어요'):`<div class="auth"><section
 const VIA=['인터넷 검색','친구 · 지인 추천'];
 const viaIn=()=>`<label>경로<select id="g-via"><option value="" hidden>어디서 보고 왔는지 골라요</option>${VIA.map(v=>`<option>${v}</option>`).join('')}<option value="기타">기타 (직접입력)</option></select></label><label id="g-vl" hidden>직접 입력<input id="g-vt" maxlength="30" autocomplete="off"></label>`;
 const viaOf=()=>{const v=$('#g-via')?.value||'',x=$('#g-vt')?.value.trim();return v==='기타'&&x?'기타: '+x:v};
-const signup=()=>ME?none('이미 로그인했어요'):`<div class="gr"><a class="btn bk" href="#login">${ic('left')}로그인</a>${head('회원가입')}<form class="st" id="af"><div class="card fs"><h2>계정<small class="op">(필수)</small></h2>${nickIn('')}${emIn(true)}${pwIn(true)}<label>비밀번호 확인<input id="a-p2" type="password" required autocomplete="new-password" placeholder="비밀번호를 한 번 더 작성해요"><span id="a-pm" role="status"></span></label></div><div class="card fs"><h2>가입 경로<small class="op">(선택)</small></h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form></div>`;
+const signup=()=>ME?none('이미 로그인했어요'):`<div class="gr"><a class="btn bk" href="#login">${ic('left')}로그인</a>${head('회원가입')}<form class="st" id="af"><div class="card fs"><h2>계정<small class="op">(필수)</small></h2>${nickIn('')}${emIn(true)}${pwIn(true)}<label>비밀번호 확인<input id="a-p2" type="password" required autocomplete="new-password" placeholder="비밀번호를 한 번 더 작성해요"><span class="st8" id="a-pm" role="status"></span></label></div><div class="card fs"><h2>가입 경로<small class="op">(선택)</small></h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form></div>`;
 
 const V={
 home:()=>`<h1 class="sr" tabindex="-1">RunZip</h1><div class="hero"><div id="car" tabindex="0" aria-label="추천 메뉴">${SL().map(s=>`<a href="${s[0]}">${s[4]}<div><b>${s[1]}</b><h2>${s[2]}</h2><p>${s[3]}</p></div></a>`).join('')}</div><div class="ctl"><button data-act="sl" data-v="-1" aria-label="이전 배너">${ic('left')}</button><span id="cn">1 / 3</span><button data-act="sl" data-v="1" aria-label="다음 배너">${ic('right')}</button></div></div>
@@ -374,7 +377,7 @@ const clean=o=>JSON.parse(JSON.stringify(o));
 const busy=()=>$('#dlg').open||$('#af,#wel,#nf')||/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName||'');
 const soft=()=>{if(!busy())render();else late=true};
 let late=false;document.addEventListener('focusout',()=>setTimeout(()=>{if(late&&!busy()){late=false;render()}},50));
-const err=e=>{const c=String(e?.code||'');toast({'auth/email-already-in-use':'이미 가입한 이메일이에요','auth/invalid-email':'이메일 주소를 다시 확인해요','auth/weak-password':'비밀번호를 여섯 글자 이상으로 적어요','auth/invalid-credential':'이메일이나 비밀번호가 맞지 않아요','auth/wrong-password':'이메일이나 비밀번호가 맞지 않아요','auth/user-not-found':'이메일이나 비밀번호가 맞지 않아요','auth/too-many-requests':'너무 여러 번 눌렀어요<br>조금 뒤에 다시 해요','auth/popup-blocked':'팝업이 막혀 있어요<br>팝업을 허용하고 다시 눌러요','auth/network-request-failed':'인터넷 연결을 확인해요','auth/operation-not-supported-in-this-environment':'크롬이나 사파리에서 열어요','permission-denied':'권한이 없어요'}[c]||'잘 안됐어요<br>조금 뒤에 다시 해요')};
+const err=e=>{const c=String(e?.code||'');toast({'auth/email-already-in-use':'이미 가입한 이메일이에요','auth/invalid-email':'이메일 주소를 다시 확인해요','auth/weak-password':'비밀번호를 여섯 글자 이상으로 적어요','auth/invalid-credential':'이메일이나 비밀번호가 맞지 않아요','auth/wrong-password':'이메일이나 비밀번호가 맞지 않아요','auth/user-not-found':'이메일이나 비밀번호가 맞지 않아요','auth/too-many-requests':'너무 여러 번 눌렀어요<br>조금 뒤에 다시 해요','auth/popup-blocked':'팝업이 막혀 있어요<br>팝업을 허용하고 다시 눌러요','auth/network-request-failed':'인터넷 연결을 확인해요','auth/operation-not-supported-in-this-environment':'크롬이나 사파리에서 열어요',nick:'이미 다른 사람이 쓰고 있는 닉네임이에요<br>다른 닉네임으로 작성해요','permission-denied':'권한이 없어요'}[c]||'잘 안됐어요<br>조금 뒤에 다시 해요')};
 const statOf=()=>({r:D.routines.map(r=>({n:r.name,f:r.freq,p:r.place,c:r.cnt||0})),f:D.favs,u:today()});
 const pushStat=()=>D.consent&&D.statId?F.setDoc(ref('stats',D.statId),clean(statOf()),{merge:true}):null;
 /* 화면별 방문 수: 통계에 참여한 회원만, 모아서 한 번에 더함 */
@@ -393,16 +396,29 @@ try{const s=await F.getDoc(ref('users',u.uid));
 if(!s.exists()){ME=null;NEW=u;if(location.hash==='#welcome')render();else location.hash='welcome';return}
 ME={uid:u.uid,email:u.email,nick:s.data().nick,nickAt:s.data().nickAt?.toMillis?.()||0,admin:ADMIN.includes(u.email)&&u.emailVerified};
 stop=F.onSnapshot(ref('data',u.uid),d=>{if(!d.exists()||d.metadata.hasPendingWrites||timer)return;const x=norm(d.data());if(JSON.stringify(x)!==JSON.stringify(D)){D=x;soft()}},()=>{});
-if(/^#(login|signup|welcome)$/.test(location.hash))location.hash='routine';else soft()}catch(e){err(e)}};
+keepNick();if(FRESH){FRESH=false;location.hash='hello'}else if(/^#(login|signup|welcome)$/.test(location.hash))location.hash='routine';else soft()}catch(e){err(e)}};
 const join=async(u,nick,consent,via)=>{const sid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>pad(b.toString(16))).join('');
-D=norm({...local(),consent,statId:sid});await F.setDoc(ref('data',u.uid),clean(D));await pushStat();await F.setDoc(ref('users',u.uid),{nick,email:u.email,joined:today(),...(via?{via}:{})})};
+D=norm({...local(),consent,statId:sid});await F.setDoc(ref('data',u.uid),clean(D));await pushStat();const b=F.writeBatch(F.db);b.set(ref('users',u.uid),{nick,email:u.email,joined:today(),...(via?{via}:{})});b.set(ref('nicks',nk(nick)),{u:u.uid});await b.commit();FRESH=true};
+/* 중복 확인이 생기기 전에 가입한 회원의 닉네임도 등록 */
+const keepNick=async()=>{try{const d=ref('nicks',nk(ME.nick)),u=ME.uid;if(!(await F.getDoc(d)).exists())await F.setDoc(d,{u})}catch(e){}};
+let FRESH=false;
 const boot=async()=>{try{const [a,u,f]=await Promise.all(['app','auth','firestore'].map(n=>import(FB+n+'.js')));const app=a.initializeApp(CFG);
 F={...u,...f,auth:u.getAuth(app),db:f.getFirestore(app)};F.auth.languageCode='ko';loadSite();if(!PV)F.onAuthStateChanged(F.auth,onUser)}catch(e){console.warn(e)}};
 const need=()=>{if(PV){toast('미리보기에서는 로그인하거나 가입할 수 없어요');return false}if(F)return true;toast('연결하는 중이에요<br>잠깐 뒤에 다시 눌러요')};
 
 const agree=()=>`<label class="ok all"><input type="checkbox" id="g-all"><span><b>모두 동의해요</b> <span class="dim">(선택 항목 포함)</span></span></label><label class="ok"><input type="checkbox" id="g-a" required><span><b>(필수)</b> 만 14세 이상이고 <a href="#privacy" target="_blank">개인정보 처리방침</a>에 동의해요</span></label><label class="ok"><input type="checkbox" id="g-s"><span><b>(선택)</b> 사이트 통계에 참여할게요<small>방문 화면 · 즐겨찾기 · 루틴 기록 등을 모아 사이트 개선에 활용해요</small></span></label>`;
-const nickIn=v=>`<label>닉네임<input id="a-nick" required maxlength="12" autocomplete="nickname" value="${esc(v)}" placeholder="12자 이내로 작성해요"></label>`;
+const nickIn=v=>`<label>닉네임<input id="a-nick" required maxlength="12" autocomplete="nickname" value="${esc(v)}" placeholder="12자 이내로 작성해요"><span class="st8" id="a-nm" role="status"></span></label>`;
+/* 닉네임 중복 확인: 대소문자와 띄어쓰기만 다른 것도 같은 닉네임으로 봄 */
+const nk=n=>'n_'+n.toLowerCase().replaceAll(' ','');
+const nickBad=n=>n.includes('/')?'/는 쓸 수 없어요':'';
+const nickUsed=async n=>{if(ME&&nk(n)===nk(ME.nick))return false;const s=await F.getDoc(ref('nicks',nk(n)));return s.exists()&&s.data().u!==F.auth.currentUser?.uid};
+const nickOf=()=>$('#a-nick').value.normalize('NFC').trim().replace(/\s+/g,' ');
+let nt=0,nq=0;const nickSay=(m,ok)=>{const e=$('#a-nm');if(e){e.textContent=m;e.className='st8'+(ok?'':' red')}};
+const nickLook=()=>{clearTimeout(nt);const q=++nq,n=nickOf();nickSay('',true);if(!n||(ME&&n===ME.nick))return;const b=nickBad(n);if(b)return nickSay(b);if(!F)return;
+nt=setTimeout(async()=>{try{const used=await nickUsed(n);if(q===nq)nickSay(used?'이미 있어요':'쓸 수 있어요',!used)}catch(e){}},400)};
+document.addEventListener('input',e=>{if(e.target.id==='a-nick')nickLook()});
 V.login=login;V.signup=signup;
+V.hello=()=>ME?`<div class="card hi"><div class="art">${SL()[0][4]}</div><h1 tabindex="-1">${esc(ME.nick)}님, 반가워요</h1><p>매일 하는 일을 루틴으로 만들고 하나씩 체크해요<br>시작하기 좋은 루틴 ${D.routines.length}개를 미리 넣어 뒀어요</p><div class="hib"><button class="go" data-act="first">첫 루틴 만들기</button><a class="btn" href="#routine">내 루틴 보러 가기</a></div></div>`:none('로그인하면 볼 수 있어요');
 V.welcome=()=>NEW?`<div class="gr">${head('회원가입')}<form class="st" id="wel"><div class="card fs"><h2>계정<small class="op">(필수)</small></h2><p class="dim">${esc(NEW.email)}</p>${nickIn((NEW.displayName||'').slice(0,12))}</div><div class="card fs"><h2>가입 경로<small class="op">(선택)</small></h2>${viaIn()}</div><div class="card fs"><h2>약관 동의</h2>${agree()}</div><button class="go">가입하기</button></form><button data-act="out" style="width:100%;margin-top:10px">취소</button></div>`:none('로그인하면 볼 수 있어요');
 /* 설정: 눌러서 한 단계씩 들어가는 화면 */
 const go=(h,n,v='')=>`<a class="ln" href="#${h}"><strong>${n}</strong><span class="v">${v}</span>${ic('right')}</a>`;
@@ -445,6 +461,7 @@ $('#dlg').innerHTML=`<form class="st" id="sp" data-k="${k}" data-id="${id||''}">
 $('#dlg').showModal();$('#dlg input,#dlg textarea')?.focus()};
 Object.assign(A,{
 post:d=>openPost(d.k,d.id),
+first:()=>{location.hash='routine';setTimeout(()=>add('routines'),80)},
 pick:(d,b)=>{for(const o of b.parentElement.children)o.setAttribute('aria-pressed',o===b)},
 reload:()=>{AD=null;render()},
 preview:async()=>{await flush();try{sessionStorage.setItem('preview','1')}catch(e){return toast('이 브라우저에서는 미리보기를 쓸 수 없어요')}if(/^#(admin|me)/.test(location.hash))history.replaceState(null,'','#home');location.reload()},
@@ -455,8 +472,8 @@ pwmail:async(d,b)=>{b.disabled=true;try{await F.sendPasswordResetEmail(F.auth,ME
 out:async()=>{await flush();await flushV();await F.signOut(F.auth);location.hash='home'},
 quit:async(d,b)=>{if(!b.dataset.sure){b.dataset.sure=1;b.textContent='한 번 더 누르면 탈퇴하고 모두 지워져요';return}
 const u=F.auth.currentUser;if(Date.now()-new Date(u.metadata.lastSignInTime)>24e4){await F.signOut(F.auth);location.hash='login';return toast('안전하게 지우려고 확인이 필요해요<br>다시 로그인하고 바로 탈퇴해요')}
-try{clearTimeout(timer);timer=0;VW={};stop?.();stop=null;joining=true;if(D.statId)await F.deleteDoc(ref('stats',D.statId));await F.deleteDoc(ref('data',u.uid));await F.deleteDoc(ref('users',u.uid));await F.deleteUser(u);joining=false;await onUser(null);location.hash='home';toast('탈퇴했어요. 정보를 모두 지웠어요')}catch(e){joining=false;err(e)}}});
-const pwSame=()=>{const a=$('#a-pw').value,c=$('#a-p2').value,m=$('#a-pm'),s=a===c;m.textContent=c?(s?'같아요':'달라요'):'';m.className=s?'':'red'};
+try{clearTimeout(timer);timer=0;VW={};stop?.();stop=null;joining=true;if(D.statId)await F.deleteDoc(ref('stats',D.statId));await F.deleteDoc(ref('data',u.uid));const kd=ref('nicks',nk(ME.nick)),mine=(await F.getDoc(kd)).data()?.u===u.uid,qb=F.writeBatch(F.db);qb.delete(ref('users',u.uid));if(mine)qb.delete(kd);await qb.commit();await F.deleteUser(u);joining=false;await onUser(null);location.hash='home';toast('탈퇴했어요. 정보를 모두 지웠어요')}catch(e){joining=false;err(e)}}});
+const pwSame=()=>{const a=$('#a-pw').value,c=$('#a-p2').value,m=$('#a-pm'),s=a===c;m.textContent=c?(s?'같아요':'달라요'):'';m.className='st8'+(s?'':' red')};
 document.addEventListener('input',e=>{if(/^a-p[w2]$/.test(e.target.id)&&$('#a-p2'))pwSame()});
 document.addEventListener('change',e=>{const i=e.target.id;if(!/^g-(all|a|s)$/.test(i))return;const a=$('#g-all'),l=[$('#g-a'),$('#g-s')];if(i==='g-all')for(const x of l)x.checked=a.checked;else a.checked=l.every(x=>x.checked)});
 document.addEventListener('change',e=>{if(e.target.id!=='g-via')return;const on=e.target.value==='기타';$('#g-vl').hidden=!on;if(on)$('#g-vt').focus()});
@@ -467,12 +484,13 @@ for(const n of ['i','t','cat'])if($('#p-'+n))o[n]=picked(n)||'';if(k==='guides'|
 if(o.end&&!o.start)o.start=o.end;if(o.start&&!o.end)o.end=o.start;if(o.end<o.start)return toast('종료일은 시작일보다 빠를 수 없어요');
 const n=l.findIndex(a=>a.id===o.id);if(n>=0)l[n]=o;else if(k==='cats'||k==='quiz')l.push(o);else l.unshift(o);$('#dlg').close();render();return siteSave(k)}
 if(id==='af'&&$('#a-p2')&&$('#a-p2').value!==$('#a-pw').value){pwSame();$('#a-p2').focus();return toast('비밀번호가 서로 달라요')}
-if(!need())return;b.disabled=true;const nick=$('#a-nick')?.value.trim();
+if(!need())return;b.disabled=true;const nick=$('#a-nick')?nickOf():undefined;
 try{if($('#a-nick')&&!nick){toast('닉네임을 적어요');return}
-if(id==='nf'){if(nick===ME.nick){toast('지금 쓰고 있는 닉네임이에요');return}await F.updateDoc(ref('users',ME.uid),{nick,nickAt:F.serverTimestamp()});ME.nick=nick;ME.nickAt=Date.now();location.hash='me';toast('닉네임을 바꿨어요')}
-else if(id==='wel'){const u=NEW;await join(u,nick,$('#g-s').checked,viaOf());await onUser(u);toast('가입했어요')}
-else if($('#a-nick')){const s=$('#g-s').checked,w=viaOf();joining=true;try{const c=await F.createUserWithEmailAndPassword(F.auth,$('#a-em').value.trim(),$('#a-pw').value);await join(c.user,nick,s,w);joining=false;await onUser(c.user);toast('가입했어요')}finally{joining=false}}
-else await F.signInWithEmailAndPassword(F.auth,$('#a-em').value.trim(),$('#a-pw').value)}catch(x){err(x)}finally{b.disabled=false}});
+if(nick){const bad=nickBad(nick);if(bad){nickSay(bad);$('#a-nick').focus();return toast('닉네임에 '+bad)}}
+if(id==='nf'){if(nick===ME.nick){toast('지금 쓰고 있는 닉네임이에요');return}if(await nickUsed(nick))throw{code:'nick'};const b2=F.writeBatch(F.db),od=ref('nicks',nk(ME.nick)),nd=ref('nicks',nk(nick)),same=nk(nick)===nk(ME.nick),had=(await F.getDoc(od)).data()?.u===ME.uid;b2.update(ref('users',ME.uid),{nick,nickAt:F.serverTimestamp()});if(!same||!had)b2.set(nd,{u:ME.uid});if(!same&&had)b2.delete(od);await b2.commit();ME.nick=nick;ME.nickAt=Date.now();location.hash='me';toast('닉네임을 바꿨어요')}
+else if(id==='wel'){const u=NEW;if(await nickUsed(nick))throw{code:'nick'};await join(u,nick,$('#g-s').checked,viaOf());await onUser(u);toast('가입했어요')}
+else if($('#a-nick')){const s=$('#g-s').checked,w=viaOf();if(await nickUsed(nick))throw{code:'nick'};joining=true;let nu=null;try{const c=await F.createUserWithEmailAndPassword(F.auth,$('#a-em').value.trim(),$('#a-pw').value);nu=c.user;await join(c.user,nick,s,w);joining=false;await onUser(c.user);toast('가입했어요')}catch(e){joining=false;if(nu)await onUser(nu);throw e}}
+else await F.signInWithEmailAndPassword(F.auth,$('#a-em').value.trim(),$('#a-pw').value)}catch(x){if(x?.code==='nick'){nickSay('이미 있어요');$('#a-nick')?.focus()}err(x)}finally{b.disabled=false}});
 /* 관리자 카테고리 순서 바꾸기 */
 let cd=null;
 document.addEventListener('dragstart',e=>{cd=ME?.admin?e.target.closest('.cats>[data-ctx]'):null;if(cd){e.dataTransfer.effectAllowed='move';cd.classList.add('drag')}});
