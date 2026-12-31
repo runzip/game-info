@@ -453,8 +453,8 @@ ban=live().filter(e=>!e.mine&&BAN[e.ban]).sort((a,b)=>S.news.findIndex(x=>x.id==
 sl=ban.length?ban.map((e,i)=>`<a href="#news-${e.id}">${BAN[e.ban][1]('b'+i).replace(/<circle cx="(560|640|720|480)"[^>]*r="4"[^>]*>/g,'')}<div><p class="bt">${dbadge(e)}${esc(cn(e.cat))}</p><h2>${esc(e.title)}</h2><p>${esc(until(e))}</p></div></a>`):SL().map(s=>`<a href="${s[0]}">${s[4]}<div><b>${s[1]}</b><h2>${s[2]}</h2><p>${s[3]}</p></div></a>`),
 hero=`<section class="evb"><div class="hero"><div id="car" tabindex="0" aria-label="진행 중인 이벤트">${sl.join('')}</div>${sl.length>1?`<div class="ctl"><button data-act="sl" data-v="-1" aria-label="이전 배너">${ic('left')}</button><span id="cn">1 / ${sl.length}</span><button data-act="sl" data-v="1" aria-label="다음 배너">${ic('right')}</button></div>`:''}</div><div class="card miss"><h2>놓치지 마세요</h2>${soon().map(e=>`<${e.rt?'a href="#routine"':e.mine?`button data-ctx="plans" data-id="${e.id}" data-act="day" data-v="${e.start}"`:`a href="#news-${e.id}"`}>${dbadge(e)}<span><strong>${esc(e.title)}</strong><small>${esc(until(e))}</small></span></${e.mine&&!e.rt?'button':'a'}>`).join('')||none('다가오는 일정이 없어요')}</div></section>`,
 cat=`<section><div class="head"><h2>카테고리</h2></div><div class="cats">${S.cats.map(c=>`<div${adm('cats',c)}><a href="${href(c)}" ${/guides|news/.test(c.t)?`data-cat="${esc(c.id)}"`:''}><span>${ic(c.i)}</span>${esc(c.n)}</a>${star(c.id,c.n)}</div>`).join('')}${ME?.admin?`<button class="addc" data-act="post" data-k="cats">${ic('plus')}카테고리 추가</button>`:''}</div></section>`;
-return `<h1 class="sr" tabindex="-1">Runzip</h1>${cat}
-${hero}
+return `<h1 class="sr" tabindex="-1">Runzip</h1>${hero}
+${cat}
 <section><div class="head"><h2>새로 올라온 공략</h2><a href="#guides">모두 보기</a></div><div class="guides">${S.guides.slice(0,3).map(gcard).join('')}</div></section>
 <section class="card"><div class="head"><h2>최근 소식</h2><a href="#news">모두 보기</a></div>${S.news.slice(0,5).map(x=>row('news',x)).join('')}</section>
 ${rt}`},
