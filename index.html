@@ -284,9 +284,10 @@ main .lgn form>.go{margin-top:26px;background:#6b826e;color:#fff}.lgn .gg{border
 .fs label:not(.ok):before{display:none}.fs label:not(.ok)>:is(input,select){padding-left:0!important}.fs label:not(.ok):not(#g-vl){--c:6.2em}.lgn .fs label:not(.ok){--c:5.4em}#g-vl{--c:6.2em}
 @media(max-width:920px){.lgw{grid-template-columns:minmax(0,460px)}.lgs{padding:28px 32px;gap:10px}.lgs h2{font-size:26px}main .lgw .lgn{padding:32px 24px}}
 .lnk{margin-top:0}.lnk>*{min-height:30px}.lor{margin-top:26px}
+.logo{min-height:44px;padding:0 6px 0 2px}.logo svg{height:30px;width:auto;display:block;overflow:visible}
 </style></head><body>
 <header><div class="w"><div class="top">
-<a class="logo" href="#home"><span id="lg"></span>런집</a>
+<a class="logo" href="#home" aria-label="런집 홈"><svg viewBox="0 0 172 66" aria-hidden="true"><path d="M6 22V46M6 32C7 25 12 21 19 22" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M29 22V35a11 11 0 0022 0V22M51 22V46" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 22V46M64 33a11 11 0 0122 0V46" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 22H117L98 46H118" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 23V46" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M143 22V60M143 34a11.500 12 0 1023 0a11.500 12 0 10-23 0" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="130" cy="8.500" r="5.200" fill="currentColor"/></svg></a>
 <form id="sf" role="search"><input id="q" aria-label="사이트 검색" placeholder="맵, 아이템, 글 제목을 검색해요"><button>검색</button></form>
 <a class="btn" id="login" href="#login">로그인</a></div>
 <nav id="nav" aria-label="주 메뉴"></nav></div><button id="pvb" data-act="preview" hidden>미리보기</button></header>
@@ -662,7 +663,7 @@ let cd=null;
 document.addEventListener('dragstart',e=>{cd=ME?.admin?e.target.closest('.cats>[data-ctx]'):null;if(cd){e.dataTransfer.effectAllowed='move';cd.classList.add('drag')}});
 document.addEventListener('dragover',e=>{if(!cd)return;e.preventDefault();const o=e.target.closest('.cats>[data-ctx]');if(!o||o===cd)return;const l=[...o.parentElement.children];o[l.indexOf(cd)<l.indexOf(o)?'after':'before'](cd)});
 document.addEventListener('dragend',()=>{if(!cd)return;cd.classList.remove('drag');cd=null;const o=[...document.querySelectorAll('.cats>[data-ctx]')].map(x=>x.dataset.id);S.cats.sort((a,b)=>o.indexOf(a.id)-o.indexOf(b.id));siteSave('cats')});
-$('#lg').innerHTML=ic('flag');
+
 const start=d=>{if(d?.calc)U={...U,...d};render();if(U.form)openForm()};
 window.claude?.hot?.snapshot?.(()=>U);
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
