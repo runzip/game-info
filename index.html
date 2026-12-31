@@ -293,7 +293,7 @@ main>h1.sr+section{margin-top:0}section+.hero{margin-top:44px}
 /* 홈: 이벤트 배너 + 놓치지 마세요 */
 section+.hero{margin-top:0}.evb{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:20px}.evb .hero{margin:0}.evb #car,.evb #car>a{height:400px}.evb #car>a>div{left:44px;top:44px}.evb #car h2{font-size:42px;line-height:1.25;margin:16px 0 10px}.evb #car p{margin:0;font-size:17px}.evb #car .bt{display:flex;align-items:center;gap:10px;font-size:15px;font-weight:700}
 .db{display:inline-flex;align-items:center;justify-content:center;height:32px;min-width:62px;padding:0 10px;border-radius:10px;background:#6b826e;color:#fff;font-size:14px;font-weight:700;white-space:nowrap}.db.hot,.bt .db{background:var(--red)}
-.miss{padding:26px 26px 10px}.miss h2{margin:0 0 12px}.miss>a{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;align-items:center;min-height:76px;border-top:1px solid var(--line);color:inherit;text-decoration:none}.miss strong,.miss small{display:block}.miss strong{font-weight:700;font-size:15px}.miss small{margin-top:2px;font-size:13px;color:var(--dim)}
+.miss{padding:26px 26px 10px}.miss h2{margin:0 0 12px}.miss>button{width:100%;padding:0;border:0;background:none;font:inherit;text-align:left;cursor:pointer}.miss>a,.miss>button{display:grid;grid-template-columns:62px minmax(0,1fr);gap:14px;align-items:center;min-height:76px;border-top:1px solid var(--line);color:inherit;text-decoration:none}.miss strong,.miss small{display:block}.miss strong{font-weight:700;font-size:15px}.miss small{margin-top:2px;font-size:13px;color:var(--dim)}
 .src{margin:24px 0 0}
 @media(max-width:900px){.evb{grid-template-columns:minmax(0,1fr)}.evb #car,.evb #car>a{height:360px}.evb #car>a>div{left:24px;top:28px}.evb #car h2{font-size:32px}}
 </style></head><body>
@@ -398,16 +398,14 @@ const none=t=>`<p class="empty">${t}</p>`;
 const head=(t,x='')=>`<div class="head"><h1 tabindex="-1">${t}</h1>${x}</div>`;
 const row=(k,x)=>`<a class="row" href="#${k}-${x.id}"${adm(k==='guide'?'guides':'news',x)}><span class="tag">${esc(cn(x.cat))}</span><strong>${esc(x.title)}</strong><small>${md(x.date)}</small></a>`;
 const gcard=g=>`<a href="#guide-${g.id}"${adm('guides',g)}><span class="tag">${esc(cn(g.cat))}</span><h3>${esc(g.title)}</h3><p class="dim">${esc(g.body.slice(0,58))}</p><small>${md(g.date)}</small></a>`;
-const ev=n=>`<${n.mine?`button data-ctx="plans" data-id="${n.id}" data-act="day" data-v="${n.start}"`:`a href="#news-${n.id}"`} class="ev"><span class="${n.mine?'mine':''}"><i>${+n.start.slice(5,7)}월</i>${+n.start.slice(8)}</span><div><strong>${esc(n.title)}</strong><br><small>${n.start>today()&&n.start===n.end?esc(until(n)):span(n)+(n.start<=today()?' · 진행 중':'')}</small></div></${n.mine?'button':'a'}>`;
-const all=()=>[...S.news.filter(n=>n.start),...(ME?D.plans:[]).map(p=>({...p,mine:1}))].map(e=>({...e,end:e.end||e.start})).sort((a,b)=>a.start.localeCompare(b.start));
+const all=()=>[...S.news.filter(n=>n.start),...(ME?D.plans:[]).map(p=>({...p,mine:1})),...(ME?D.routines.filter(r=>r.freq==='이벤트'&&r.start):[]).map(r=>({id:r.id,title:r.name||r.title,start:r.start,end:r.end,mine:1,rt:1}))].map(e=>({...e,end:e.end||e.start})).sort((a,b)=>a.start.localeCompare(b.start));
 const live=()=>all().filter(e=>e.end>=today());
 const aim=n=>n.start>today()?n.start:n.end||n.start;/* 시작 전이면 시작일, 시작했으면 종료일 */
 const dn=n=>Math.round((new Date(aim(n)+'T00:00')-new Date(today()+'T00:00'))/864e5);
 const dbadge=n=>{const d=dn(n);return `<span class="db${d<=3?' hot':''}">${d?'D-'+d:'D-Day'}</span>`};
 const until=n=>md(aim(n))+(n.tm?' '+n.tm:n.start>today()||n.mine?'':'까지')+(n.tip?' · '+n.tip:'');
-/* 놓치지 마세요: 마감이 가까운 게임 일정 4개. 다가오는 일정: 시작 전인 일정과 내 일정 먼저, 그다음 나머지 */
-const soon=()=>live().filter(e=>!e.mine).sort((a,b)=>aim(a).localeCompare(aim(b))).slice(0,4);
-const upcoming=()=>{const s=new Set(soon().map(e=>e.id)),w=e=>e.start>today()?0:e.mine?1:2;return live().filter(e=>e.mine||e.start>today()||!s.has(e.id)).sort((a,b)=>w(a)-w(b)||aim(a).localeCompare(aim(b)))};
+/* 놓치지 마세요: 게임 일정과 내 일정 중 날짜가 가까운 4개 */
+const soon=()=>live().sort((a,b)=>aim(a).localeCompare(aim(b))).slice(0,4);
 
 const rrow=(r,tag=true)=>{const on=done(r),a=active(r),c=isCnt(r),n=c?num(r):0,off=a?'':'data-off="1"',ck=`<span class="ck">${on?ic('check'):''}</span>`,id=`data-id="${r.id}"`;let nm=`<strong>${esc(r.name)}</strong>`;
 const left=Math.round((new Date(r.end)-new Date(rday()))/864e5);
@@ -450,16 +448,16 @@ ny:['해돋이',id=>scene(id,'#9c4a45','#eab07a','#c97b5c','#8d9d79','#6b826e','
 dusk:['저녁 마을',id=>scene(id,'#5b3a4c','#a8707f','#8a5a6c','#c9a3a8','#f4eceb','#d9b48f',house(900,300,1.1,'#e3a95c','#6d3b4c')+house(720,322,.85,'#8fae97','#784c62')+tree(840,350,.8,'#4a6b58')+tree(1090,350,1,'#3f5a47'))]};
 
 const V={
-home:()=>{const two=`<section class="two"><div class="card"><div class="head"><h2>오늘의 루틴</h2>${ME?'<a href="#routine">모두 보기</a>':''}</div>${!ME?lock():bar(D.routines)+D.routines.filter(active).sort((a,b)=>rank(a)-rank(b)).slice(0,5).map(r=>rrow(r)).join('')}</div><div class="card"><div class="head"><h2>다가오는 일정</h2></div>${upcoming().slice(0,5).map(ev).join('')||none('다가오는 일정이 없어요')}</div></section>`,
+home:()=>{const rt=`<section class="card"><div class="head"><h2>오늘의 루틴</h2>${ME?'<a href="#routine">모두 보기</a>':''}</div>${!ME?lock():bar(D.routines)+D.routines.filter(active).sort((a,b)=>rank(a)-rank(b)).slice(0,5).map(r=>rrow(r)).join('')}</section>`,
 ban=live().filter(e=>!e.mine&&BAN[e.ban]).sort((a,b)=>S.news.findIndex(x=>x.id===a.id)-S.news.findIndex(x=>x.id===b.id)),
 sl=ban.length?ban.map((e,i)=>`<a href="#news-${e.id}">${BAN[e.ban][1]('b'+i).replace(/<circle cx="(560|640|720|480)"[^>]*r="4"[^>]*>/g,'')}<div><p class="bt">${dbadge(e)}${esc(cn(e.cat))}</p><h2>${esc(e.title)}</h2><p>${esc(until(e))}</p></div></a>`):SL().map(s=>`<a href="${s[0]}">${s[4]}<div><b>${s[1]}</b><h2>${s[2]}</h2><p>${s[3]}</p></div></a>`),
-hero=`<section class="evb"><div class="hero"><div id="car" tabindex="0" aria-label="진행 중인 이벤트">${sl.join('')}</div>${sl.length>1?`<div class="ctl"><button data-act="sl" data-v="-1" aria-label="이전 배너">${ic('left')}</button><span id="cn">1 / ${sl.length}</span><button data-act="sl" data-v="1" aria-label="다음 배너">${ic('right')}</button></div>`:''}</div><div class="card miss"><h2>놓치지 마세요</h2>${soon().map(e=>`<a href="#news-${e.id}">${dbadge(e)}<span><strong>${esc(e.title)}</strong><small>${esc(until(e))}</small></span></a>`).join('')||none('진행 중인 이벤트가 없어요')}</div></section>`,
+hero=`<section class="evb"><div class="hero"><div id="car" tabindex="0" aria-label="진행 중인 이벤트">${sl.join('')}</div>${sl.length>1?`<div class="ctl"><button data-act="sl" data-v="-1" aria-label="이전 배너">${ic('left')}</button><span id="cn">1 / ${sl.length}</span><button data-act="sl" data-v="1" aria-label="다음 배너">${ic('right')}</button></div>`:''}</div><div class="card miss"><h2>놓치지 마세요</h2>${soon().map(e=>`<${e.rt?'a href="#routine"':e.mine?`button data-ctx="plans" data-id="${e.id}" data-act="day" data-v="${e.start}"`:`a href="#news-${e.id}"`}>${dbadge(e)}<span><strong>${esc(e.title)}</strong><small>${esc(until(e))}</small></span></${e.mine&&!e.rt?'button':'a'}>`).join('')||none('다가오는 일정이 없어요')}</div></section>`,
 cat=`<section><div class="head"><h2>카테고리</h2></div><div class="cats">${S.cats.map(c=>`<div${adm('cats',c)}><a href="${href(c)}" ${/guides|news/.test(c.t)?`data-cat="${esc(c.id)}"`:''}><span>${ic(c.i)}</span>${esc(c.n)}</a>${star(c.id,c.n)}</div>`).join('')}${ME?.admin?`<button class="addc" data-act="post" data-k="cats">${ic('plus')}카테고리 추가</button>`:''}</div></section>`;
-return `<h1 class="sr" tabindex="-1">Runzip</h1>${two}
-${cat}
+return `<h1 class="sr" tabindex="-1">Runzip</h1>${cat}
 ${hero}
 <section><div class="head"><h2>새로 올라온 공략</h2><a href="#guides">모두 보기</a></div><div class="guides">${S.guides.slice(0,3).map(gcard).join('')}</div></section>
-<section class="card"><div class="head"><h2>최근 소식</h2><a href="#news">모두 보기</a></div>${S.news.slice(0,5).map(x=>row('news',x)).join('')}</section>`},
+<section class="card"><div class="head"><h2>최근 소식</h2><a href="#news">모두 보기</a></div>${S.news.slice(0,5).map(x=>row('news',x)).join('')}</section>
+${rt}`},
 guides:()=>{const a=S.guides.filter(g=>U.gc==='전체'||g.cat===U.gc);return head('공략',addBtn('guides'))+chips('gc',catsOf('guides'))+(a.length?`<div class="guides">${a.map(gcard).join('')}</div>`:none('아직 올라온 글이 없어요'))},
 news:()=>{const a=S.news.filter(g=>U.nc==='전체'||g.cat===U.nc);return head('소식',addBtn('news'))+chips('nc',catsOf('news'))+`<div class="card">${a.map(x=>row('news',x)).join('')||none('아직 올라온 소식이 없어요')}</div>`},
 quiz:()=>head('스펙왕 정답 모음',addBtn('quiz'))+`<input id="qq" value="${esc(U.qq)}" aria-label="문제 또는 정답 검색" placeholder="문제 또는 정답을 검색해요">`+chips('qc',[...new Set(S.quiz.map(x=>x.s))])+`<div class="card" id="ql">${quiz()}</div>`,
