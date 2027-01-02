@@ -378,13 +378,13 @@ const KEY='game-info-v1';
 let PV=false,PM='';try{PM=sessionStorage.getItem('preview')||'';PV=!!PM}catch(e){}
 /* 미리보기 2: 방금 가입한 회원 화면. 서버와 연결되지 않는 가짜 회원이고 저장도 안 됨 */
 const PU={uid:'preview',nick:'새 회원',email:'',nickAt:0,admin:false};if(PM==='2')ME=PU;
-const norm=x=>({...x,routines:Array.isArray(x.routines)?x.routines:[],plans:Array.isArray(x.plans)?x.plans:[],favs:Array.isArray(x.favs)?x.favs:['내 루틴'],places:Array.isArray(x.places)?x.places:['대기실','공원','팜','테일즈북'],ids:Array.isArray(x.ids)&&x.ids.length?x.ids:[{id:'a',k:1}],cur:x.ids?.some?.(i=>i.id===x.cur)?x.cur:x.ids?.[0]?.id||'a'});
+const norm=x=>({...x,routines:Array.isArray(x.routines)?x.routines:[],plans:Array.isArray(x.plans)?x.plans:[],favs:Array.isArray(x.favs)?x.favs:['내 루틴'],places:Array.isArray(x.places)?x.places:['대기실','테일즈북','상점','공원','길드','팜','슈','홈페이지'],ids:Array.isArray(x.ids)&&x.ids.length?x.ids:[{id:'a',k:1}],cur:x.ids?.some?.(i=>i.id===x.cur)?x.cur:x.ids?.[0]?.id||'a'});
 /* 닉네임별 체크리스트: 보고 있는 닉네임 것은 D.routines · D.places, 나머지는 D.ids 안 r · p 에 보관 */
 const idn=i=>i.n||'닉네임'+(D.ids.length>1?i.k:''),allR=()=>[...D.routines,...D.ids.flatMap(i=>i.id!==D.cur&&i.r||[])];
 const goId=id=>{const a=D.ids.find(i=>i.id===D.cur),b=D.ids.find(i=>i.id===id);if(!b||a===b)return;if(a){a.r=D.routines;a.p=D.places}D.cur=id;D.routines=b.r||[];D.places=b.p||[];delete b.r;delete b.p;pins.clear()};
 const idBar=()=>`<div class="ids" role="group" aria-label="닉네임">${D.ids.map(i=>`<button data-act="idgo" data-ctx="ids" data-id="${esc(i.id)}" draggable="true" aria-pressed="${i.id===D.cur}">${esc(idn(i))}</button>`).join('')}${D.ids.length<10?`<button class="ida" data-act="idadd" aria-label="닉네임 추가">${ic('plus')}</button>`:''}</div>`;
 const local=()=>{if(!PV)try{const s=JSON.parse(localStorage.getItem(KEY));if(s&&Array.isArray(s.routines))return norm(s)}catch(e){}
-return norm({places:['대기실','테일즈북','상점','공원'],routines:[['일반/프리미엄 출석체크','대기실'],['메인 미션','테일즈북',10],['스페셜 미션','테일즈북',10],['VIP 데일리 기프트','상점'],['D-DAY 상점','상점'],['공원 한 바퀴 산책하기','공원']].map(([name,place,target],i)=>({id:'r'+(i+1),name,freq:'매일',place,...(target?{kind:'count',target,step:1}:{})}))})};
+return norm({places:['대기실','테일즈북','상점','공원','길드','팜','슈','홈페이지'],routines:[['일반/프리미엄 출석체크','대기실'],['메인 미션','테일즈북',10],['스페셜 미션','테일즈북',10],['VIP 데일리 기프트','상점'],['D-DAY 상점','상점'],['공원 한 바퀴 산책하기','공원']].map(([name,place,target],i)=>({id:'r'+(i+1),name,freq:'매일',place,...(target?{kind:'count',target,step:1}:{})}))})};
 let D=local();
 const save=()=>{if(PV)return;if(ME){clearTimeout(timer);timer=setTimeout(flush,700);return}try{localStorage.setItem(KEY,JSON.stringify(D))}catch(e){toast('이 브라우저에서는 저장할 수 없어요')}};
 const nid=()=>'x'+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
