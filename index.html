@@ -643,7 +643,9 @@ const watchRep=()=>{try{stopR=F.onSnapshot(F.query(F.collection(F.db,'reports'),
 const unver=u=>!u.emailVerified&&!!u.providerData?.length&&u.providerData.every(p=>p.providerId==='password');
 const PEND='runzip-join',pend=uid=>{try{const p=JSON.parse(localStorage.getItem(PEND));return p?.uid===uid?p:null}catch(e){return null}};
 const pendDel=()=>{try{localStorage.removeItem(PEND)}catch(e){}};
-let mailAt=0;const verMail=async u=>{try{await F.sendEmailVerification(u,{url:'https://runzip.kr/'})}catch(e){if(!/continue-uri/.test(e.code))throw e;await F.sendEmailVerification(u)}mailAt=Date.now()};
+let mailAt=0;const MAILER='https://script.google.com/macros/s/AKfycbwrbBWlCrUZSBa5IFVyR9xp3UeWWHLN-odFLmXcMe18G6hk69cazYOIogIicu9QcepA/exec';
+const ourMail=async u=>{try{const r=await fetch(MAILER,{method:'POST',body:JSON.stringify({t:await u.getIdToken()}),signal:AbortSignal.timeout(20e3)});return(await r.json()).ok===true}catch(e){return false}};
+const verMail=async u=>{if(await ourMail(u)){mailAt=Date.now();return}try{await F.sendEmailVerification(u,{url:'https://runzip.kr/'})}catch(e){if(!/continue-uri/.test(e.code))throw e;await F.sendEmailVerification(u)}mailAt=Date.now()};
 let chking=false;const verChk=async say=>{const u=VER||(ME?.ver===false?F?.auth.currentUser:null);if(!u||chking)return;chking=true;
 try{await u.reload();if(u.emailVerified){await u.getIdToken(true);if(VER)await onUser(u);else{ME.ver=true;toast('이메일 인증이 완료되었어요');soft()}}else if(say)toast('아직 인증되지 않았어요<br>메일에 있는 링크를 눌러주세요')}catch(e){if(say)err(e)}finally{chking=false}};
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)verChk()});
