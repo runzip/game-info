@@ -308,8 +308,9 @@ section+.hero{margin-top:0}.evb{display:grid;grid-template-columns:minmax(0,1fr)
 /* 이벤트: 카테고리 이름표 + D-day · 기간 버튼 */
 .pl{flex:none;display:flex;align-items:center;justify-content:center;height:32px;padding:0 13px;border-radius:11px;background:var(--soft);color:var(--green);font-style:normal;font-weight:700;font-size:14px;white-space:nowrap}button.dd{min-width:78px;min-height:32px;margin-left:auto;border:0;font-family:inherit;line-height:1;cursor:pointer}button.dd:hover{background:#8a5c72}.evs .rn+.dd{margin-left:4px}
 /* 제보 */
-#rpb{flex:none;width:44px;height:44px;min-height:0;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer}#rpb img{display:block;object-fit:contain;transition:transform .15s}#rpb:hover img{transform:scale(1.07)}dialog #rp textarea{border:0;border-radius:12px;background:var(--bg);font-weight:400;font-size:15px}dialog #rp textarea:focus{outline:2px solid #6b826e;outline-offset:0}.rpx{margin:10px 0 18px!important;line-height:1.7}
+#rpb{flex:none;width:36px;height:36px;min-height:0;padding:0;border:0;background:none;display:flex;align-items:center;justify-content:center;border-radius:12px;cursor:pointer}#rpb img{display:block;object-fit:contain;transition:transform .15s}#rpb:hover img{transform:scale(1.07)}dialog #rp textarea{border:0;border-radius:12px;background:var(--bg);font-weight:400;font-size:15px}dialog #rp textarea:focus{outline:2px solid #6b826e;outline-offset:0}.rpx{margin:10px 0 18px!important;line-height:1.7}
 .rpr{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:16px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}.rpr .tag{justify-self:stretch;text-align:center}.rpr p{margin:0;white-space:pre-wrap;overflow-wrap:anywhere}.rpr small{text-align:right;color:var(--dim);line-height:1.5}
+#rpb img{width:30px;height:30px}#nav a.dot{position:relative}#nav a.dot::after{content:'';position:absolute;top:8px;right:4px;width:7px;height:7px;border-radius:50%;background:#e4002b}
 </style></head><body>
 <header><div class="w"><div class="top">
 <a class="logo" href="#home" aria-label="런집 홈"><svg viewBox="0 0 187 66" aria-hidden="true"><path d="M6 46V9H20a9.500 9.500 0 010 19H6M18.500 28L32 46" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(15.500)"><path d="M29 22V35a11 11 0 0022 0V22M51 22V46" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M64 22V46M64 33a11 11 0 0122 0V46" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M98 22H117L98 46H118" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M130 23V46" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><path d="M143 22V60M143 34a11.500 12 0 1023 0a11.500 12 0 10-23 0" fill="none" stroke="currentColor" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="130" cy="8.500" r="5.200" fill="currentColor"/></g></svg></a>
@@ -498,14 +499,14 @@ const pages=()=>[{id:'내 루틴',n:'내 루틴',t:'routine'},...S.cats];
 const href=c=>'#'+c.t,ck=c=>c.t==='news'?'nc':c.t==='guides'?'gc':'';
 const cur=(c,sec)=>c.t===sec&&(!ck(c)||U[ck(c)]===c.id);
 const nav=sec=>{const f=D.favs.map(n=>pages().find(p=>p.id===n)).filter(Boolean);
-$('#nav').innerHTML=`<a href="#home" ${sec==='home'?'aria-current="page"':''}>홈</a>`+f.map(c=>`<a href="${href(c)}" ${ck(c)?`data-cat="${esc(c.id)}"`:''} data-ctx="favs" data-id="${esc(c.id)}" draggable="true" ${cur(c,sec)?'aria-current="page"':''}>${esc(c.n)}</a>`).join('')+(ME?.admin?`<a href="#admin" ${sec==='admin'?'aria-current="page"':''}>관리자</a>`:'')+(f.length?'':'<span class="hint">별을 누르면 즐겨찾기에 추가돼요</span>')};
+$('#nav').innerHTML=`<a href="#home" ${sec==='home'?'aria-current="page"':''}>홈</a>`+f.map(c=>`<a href="${href(c)}" ${ck(c)?`data-cat="${esc(c.id)}"`:''} data-ctx="favs" data-id="${esc(c.id)}" draggable="true" ${cur(c,sec)?'aria-current="page"':''}>${esc(c.n)}</a>`).join('')+(ME?.admin?`<a href="#admin" ${sec==='admin'?'aria-current="page"':''}${newRep()?' class="dot" aria-label="관리자, 새 제보 있음"':''}>관리자</a>`:'')+(f.length?'':'<span class="hint">별을 누르면 즐겨찾기에 추가돼요</span>')};
 let drag=null;
 $('#nav').addEventListener('dragstart',e=>{drag=e.target.closest('[data-ctx]');if(drag){e.dataTransfer.effectAllowed='move';drag.classList.add('drag')}});
 $('#nav').addEventListener('dragover',e=>{if(!drag)return;e.preventDefault();const o=e.target.closest('[data-ctx]');if(!o||o===drag)return;const b=o.getBoundingClientRect();o[e.clientX>b.left+b.width/2?'after':'before'](drag)});
 $('#nav').addEventListener('drop',e=>e.preventDefault());
 $('#nav').addEventListener('dragend',()=>{if(!drag)return;drag.classList.remove('drag');drag=null;D.favs=[...document.querySelectorAll('#nav [data-ctx]')].map(a=>a.dataset.id);save()});
 const MAN='<svg class="man" viewBox="0 0 44 44" aria-hidden="true"><circle cx="22" cy="17" r="7.500"/><path d="M6 44c0-10 7-16 16-16s16 6 16 16z"/></svg>';
-const render=()=>{for(const k of ['gc','nc'])if(U[k]!=='전체'&&!catOf(U[k]))U[k]='전체';const lb=$('#login');lb.classList.toggle('me',!!ME);if(ME){lb.innerHTML=MAN;lb.setAttribute('aria-label',ME.nick+' 설정')}else{lb.textContent='로그인';lb.removeAttribute('aria-label')}lb.href=ME?'#me':'#login';$('#pvb').hidden=!ME?.admin;
+const render=()=>{seenRep();for(const k of ['gc','nc'])if(U[k]!=='전체'&&!catOf(U[k]))U[k]='전체';const lb=$('#login');lb.classList.toggle('me',!!ME);if(ME){lb.innerHTML=MAN;lb.setAttribute('aria-label',ME.nick+' 설정')}else{lb.textContent='로그인';lb.removeAttribute('aria-label')}lb.href=ME?'#me':'#login';$('#pvb').hidden=!ME?.admin;
 const h=location.hash.slice(1)||'home',m=h.match(/^(guide|news)-(\w+)$/),sec=m?(m[1]==='guide'?'guides':'news'):V[h]?h:'home';
 $('#app').innerHTML=m?(m[1]==='guide'?detail('guides',m[2],'guides','공략 목록'):detail('news',m[2],'news','소식 목록')):V[sec]();
 nav(m?'':sec);visit(sec,m);
@@ -628,13 +629,19 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){flush();fl
 let siteOK=false;
 const siteSave=async k=>{if(!siteOK){toast('아직 불러오는 중이에요<br>잠시 후 다시 저장해주세요');return loadSite()}try{await F.setDoc(ref('site',k),{list:clean(S[k])});saved.add(k);keepSite()}catch(e){err(e);loadSite()}};
 const loadSite=async()=>{try{const r=await Promise.all(Object.keys(S).map(k=>F.getDoc(ref('site',k)).then(d=>[k,d])));for(const [k,d] of r)if(d.exists()&&Array.isArray(d.data().list)){S[k]=d.data().list;saved.add(k)}siteOK=true;keepSite();soft()}catch(e){}};
-const onUser=async u=>{if(joining)return;stop?.();stop=null;NEW=null;
+/* 새 제보 알림 점: RN 마지막 제보 시각, D.rs 마지막으로 확인한 시각, DL 내 데이터를 받은 뒤인지 */
+let RN=0,DL=false,stopR=null;
+const ms=a=>a?.toMillis?.()??(+a||0),newRep=()=>!!ME?.admin&&DL&&RN>(D.rs||0);
+const seenRep=()=>{if(newRep()&&AD&&location.hash==='#admin'&&!document.hidden){D.rs=RN;save()}};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&newRep()&&location.hash==='#admin')soft()});
+const watchRep=()=>{try{stopR=F.onSnapshot(F.query(F.collection(F.db,'reports'),F.orderBy('at','desc'),F.limit(1)),s=>{RN=ms(s.docs[0]?.data().at);if(AD&&RN>ms(AD.reps[0]?.at))AD=null;soft()},()=>{})}catch(e){}};
+const onUser=async u=>{if(joining)return;stop?.();stop=null;stopR?.();stopR=null;RN=0;DL=false;NEW=null;
 if(!u){READY=true;ME=null;AD=null;D=local();soft();return}
 try{const s=await F.getDoc(ref('users',u.uid));READY=true;
 if(!s.exists()){ME=null;NEW=u;if(location.hash==='#welcome')render();else location.hash='welcome';return}
 ME={uid:u.uid,email:u.email,nick:s.data().nick,nickAt:s.data().nickAt?.toMillis?.()||0,admin:ADMIN.includes(u.email)&&u.emailVerified};
-stop=F.onSnapshot(ref('data',u.uid),d=>{if(!d.exists()||d.metadata.hasPendingWrites||timer)return;const x=norm(d.data());if(JSON.stringify(x)!==JSON.stringify(D)){D=x;soft()}},()=>{});
-keepNick();if(FRESH){FRESH=false;location.hash='hello'}else if(/^#(login|signup|welcome)$/.test(location.hash))location.hash='routine';else soft()}catch(e){READY=true;err(e);soft()}};
+stop=F.onSnapshot(ref('data',u.uid),d=>{if(!d.exists()||d.metadata.hasPendingWrites||timer)return;const x=norm(d.data()),f=!DL;DL=true;if(f||JSON.stringify(x)!==JSON.stringify(D)){D=x;soft()}},()=>{});
+keepNick();if(FRESH){FRESH=false;location.hash='hello'}else if(/^#(login|signup|welcome)$/.test(location.hash))location.hash='routine';else soft();if(ME?.admin)watchRep()}catch(e){READY=true;err(e);soft()}};
 const join=async(u,nick,consent,via)=>{const sid=[...crypto.getRandomValues(new Uint8Array(16))].map(b=>pad(b.toString(16))).join('');
 D=norm({...local(),consent,statId:sid});await F.setDoc(ref('data',u.uid),clean(D));await pushStat();const b=F.writeBatch(F.db);b.set(ref('users',u.uid),{nick,email:u.email,joined:today(),...(via?{via}:{})});b.set(ref('nicks',nk(nick)),{u:u.uid});await b.commit();FRESH=true};
 /* 중복 확인이 생기기 전에 가입한 회원의 닉네임도 등록 */
